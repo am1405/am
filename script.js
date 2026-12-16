@@ -56,7 +56,6 @@ function renderEqualizer() {
   for (let i = 0; i < barCount; i++) {
     let target;
     if (playing) {
-      // ترکیب دو موج برای الگوی طبیعی‌تر
       const w1 = Math.sin(phase + i * 0.25) * 0.5 + 0.5;
       const w2 = Math.sin(phase * 1.7 + i * 0.13) * 0.5 + 0.5;
       const amp = (w1 * 0.6 + w2 * 0.4);
