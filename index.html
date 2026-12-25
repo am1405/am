@@ -461,6 +461,43 @@
     opacity:.9;
   }
 
+  /* کارت ارتباط با ما با آیدی در خط بعدی */
+  .cta-contact{
+    display:block;
+    color:#fff;
+    padding:.6rem 0;
+    transition:transform .2s;
+    border-bottom:1px solid rgba(255,255,255,.15);
+  }
+  .cta-contact:last-child{border-bottom:none}
+  .cta-contact:hover{transform:translateX(-4px)}
+  .cta-contact .cta-contact-role{
+    font-size:.78rem;
+    opacity:.85;
+    display:block;
+    margin-bottom:.15rem;
+  }
+  .cta-contact .cta-contact-name{
+    font-size:.95rem;
+    font-weight:700;
+    display:block;
+    margin-bottom:.15rem;
+  }
+  .cta-contact .cta-contact-id{
+    font-size:.88rem;
+    opacity:.9;
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    direction:ltr;
+    font-family:system-ui,sans-serif;
+  }
+  .cta-contact .cta-contact-id svg{
+    width:15px;
+    height:15px;
+    flex-shrink:0;
+  }
+
   /* ============ فوتر ============ */
   .foot{
     padding:2rem 1.25rem 1.5rem;
@@ -809,17 +846,27 @@
           </svg>
           ارتباط با ما
         </h3>
-        <a href="https://t.me/amirrmq" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M22 3L2 10.5l6 2 2 6.5 3-3.5 5 4 4-16.5zM9.5 13.5l8-5.5-6.5 6.5-.5 4-1-5z"/>
-          </svg>
-          روابط عمومی: امیرحسین مشتاقی — @amirrmq
+
+        <a href="https://t.me/amirrmq" target="_blank" rel="noopener" class="cta-contact">
+          <span class="cta-contact-role">روابط عمومی کانون</span>
+          <span class="cta-contact-name">امیرحسین مشتاقی</span>
+          <span class="cta-contact-id">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M22 3L2 10.5l6 2 2 6.5 3-3.5 5 4 4-16.5zM9.5 13.5l8-5.5-6.5 6.5-.5 4-1-5z"/>
+            </svg>
+            @amirrmq
+          </span>
         </a>
-        <a href="https://t.me/Arminbakhshesh" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M22 3L2 10.5l6 2 2 6.5 3-3.5 5 4 4-16.5zM9.5 13.5l8-5.5-6.5 6.5-.5 4-1-5z"/>
-          </svg>
-          دبیر کانون: محمد آرمین بخشش — @Arminbakhshesh
+
+        <a href="https://t.me/Arminbakhshesh" target="_blank" rel="noopener" class="cta-contact">
+          <span class="cta-contact-role">دبیر کانون</span>
+          <span class="cta-contact-name">محمد آرمین بخشش</span>
+          <span class="cta-contact-id">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M22 3L2 10.5l6 2 2 6.5 3-3.5 5 4 4-16.5zM9.5 13.5l8-5.5-6.5 6.5-.5 4-1-5z"/>
+            </svg>
+            @Arminbakhshesh
+          </span>
         </a>
       </div>
 
