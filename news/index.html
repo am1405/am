@@ -1,1 +1,798 @@
-Test
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اخبار | کانون موسیقی دانشگاه علوم پزشکی اراک</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Vazirmatn',system-ui,sans-serif;
+    background:#f5f7fb;
+    color:#1a2233;
+    line-height:1.85;
+    overflow-x:hidden;
+    transition:background .35s ease,color .35s ease;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  body.night{background:#0d1424;color:#e6edf7}
+  a{text-decoration:none;color:inherit}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  ul{list-style:none}
+
+  body{
+    --surface:#ffffff;
+    --line:#e3e8f0;
+    --brand:#1d4ed8;
+    --brand-soft:#3b82f6;
+    --muted:#64748b;
+    --lift:0 8px 24px rgba(15,23,42,.07);
+    --menu-w:290px;
+  }
+  body.night{
+    --surface:#162032;
+    --line:#26324a;
+    --brand:#60a5fa;
+    --brand-soft:#93c5fd;
+    --muted:#94a3b8;
+    --lift:0 8px 24px rgba(0,0,0,.45);
+  }
+
+  .topbar{
+    position:sticky;top:0;z-index:900;
+    background:var(--surface);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-row{
+    max-width:1180px;margin:0 auto;padding:.75rem 1.25rem;
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  }
+  .brand{
+    display:flex;align-items:center;gap:.6rem;
+    color:var(--brand);font-weight:800;font-size:1.02rem;
+  }
+  .brand-logo{
+    width:42px;height:42px;border-radius:50%;object-fit:cover;
+    flex-shrink:0;background:#fff;border:2px solid var(--brand);padding:2px;
+  }
+  .brand-mark{
+    width:42px;height:42px;border-radius:50%;
+    background:#fff;border:2px solid var(--brand);color:var(--brand);
+    display:grid;place-items:center;font-size:1.1rem;flex-shrink:0;
+  }
+  .brand-sub{display:block;font-size:.66rem;font-weight:400;color:var(--muted);line-height:1.3}
+
+  .burger{
+    width:44px;height:44px;border-radius:10px;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;
+    transition:background .2s;
+  }
+  .burger:hover{background:rgba(29,78,216,.12)}
+  .burger span{display:block;width:24px;height:3px;background:var(--brand);border-radius:2px;transition:transform .3s,opacity .3s}
+  .burger.open span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+  .burger.open span:nth-child(2){opacity:0}
+  .burger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+
+  .side-menu{
+    position:fixed;top:0;right:0;width:var(--menu-w);height:100vh;
+    background:var(--surface);border-left:1px solid var(--line);
+    box-shadow:-6px 0 24px var(--lift);padding:1.2rem 1rem 2rem;
+    overflow-y:auto;transform:translateX(100%);transition:transform .35s ease;z-index:1000;
+  }
+  .side-menu.open{transform:translateX(0)}
+
+  .side-menu-head{
+    display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+    padding-bottom:.9rem;margin-bottom:.8rem;border-bottom:1px solid var(--line);
+    font-weight:700;color:var(--brand);font-size:.85rem;line-height:1.5;
+  }
+  .menu-close{
+    width:34px;height:34px;border-radius:8px;font-size:1.05rem;
+    color:var(--muted);transition:background .2s;flex-shrink:0;
+  }
+  .menu-close:hover{background:rgba(29,78,216,.12);color:var(--brand)}
+
+  .menu-list li{margin-bottom:4px}
+  .menu-list a,
+  .submenu-toggle{
+    display:flex;align-items:center;justify-content:space-between;width:100%;
+    padding:.7rem .8rem;font-size:.95rem;color:#1a2233;background:transparent;
+    border-radius:9px;text-align:right;transition:background .2s,color .2s;
+  }
+  body.night .menu-list a,
+  body.night .submenu-toggle{color:#e6edf7}
+  .menu-list a:hover,
+  .submenu-toggle:hover{background:var(--brand);color:#fff}
+
+  .submenu{max-height:0;overflow:hidden;transition:max-height .3s ease;padding-right:1rem;margin-top:0}
+  .submenu.open{max-height:220px;margin-top:4px}
+  .submenu a{font-size:.88rem;padding:.55rem .8rem;color:var(--muted)}
+  .submenu a:hover{background:var(--brand);color:#fff}
+  .arrow{display:inline-block;font-size:.7rem;transition:transform .3s}
+  .submenu-toggle[aria-expanded="true"] .arrow{transform:rotate(180deg)}
+
+  .overlay{
+    position:fixed;inset:0;background:rgba(8,15,30,.55);
+    opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;z-index:950;
+  }
+  .overlay.show{opacity:1;visibility:visible}
+
+  .theme{
+    width:38px;height:38px;border-radius:10px;
+    border:1px solid var(--line);background:var(--surface);
+    display:grid;place-items:center;transition:background .18s,color .18s,border-color .18s;
+  }
+  .theme:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .theme svg{display:block}
+  .theme .sun{display:none}
+  body.night .theme .sun{display:block}
+  body.night .theme .moon{display:none}
+
+  .topbar-actions{display:flex;align-items:center;gap:.4rem}
+
+  .news-page{flex:1;padding:2.5rem 1.25rem 3rem}
+  .news-wrap{max-width:900px;margin:0 auto}
+
+  .page-title{text-align:center;margin-bottom:2rem}
+  .page-title h1{font-size:1.8rem;color:var(--brand);margin-bottom:.4rem}
+  .page-title p{color:var(--muted);font-size:.95rem}
+
+  .search-box{
+    display:flex;gap:.6rem;margin-bottom:2rem;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:.5rem;
+  }
+  .search-box input{
+    flex:1;border:none;background:transparent;
+    padding:.6rem .8rem;font-family:inherit;font-size:.95rem;
+    color:var(--text, #1a2233);outline:none;
+  }
+  body.night .search-box input{color:#e6edf7}
+  .search-box input::placeholder{color:var(--muted)}
+  .search-box button{
+    background:var(--brand);color:#fff;padding:.6rem 1.2rem;
+    border-radius:10px;font-weight:700;font-size:.9rem;
+    transition:background .2s,transform .18s;flex-shrink:0;
+  }
+  .search-box button:hover{background:var(--brand-soft);transform:translateY(-1px)}
+
+  .state-box{
+    text-align:center;background:var(--surface);
+    border:1px solid var(--line);border-radius:14px;
+    padding:2.5rem 1.5rem;color:var(--muted);
+  }
+  .state-box h3{color:var(--brand);margin-bottom:.5rem;font-size:1.1rem}
+  .state-box .hint{
+    font-size:.82rem;margin-top:1rem;padding-top:1rem;
+    border-top:1px solid var(--line);color:var(--muted);
+  }
+
+  .news-list{display:flex;flex-direction:column;gap:1rem}
+  .news-card{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:1.3rem 1.4rem;cursor:pointer;
+    transition:transform .2s,box-shadow .2s,border-color .2s;
+    display:flex;gap:1rem;align-items:flex-start;
+  }
+  .news-card:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:var(--brand)}
+
+  .news-thumb{
+    width:80px;height:80px;border-radius:10px;object-fit:cover;
+    flex-shrink:0;background:var(--line);
+  }
+  .news-thumb-ico{
+    width:80px;height:80px;border-radius:10px;flex-shrink:0;
+    background:linear-gradient(135deg, var(--brand), var(--brand-soft));
+    color:#fff;display:grid;place-items:center;font-size:2rem;
+  }
+  .news-body{flex:1;min-width:0}
+  .news-title{
+    font-size:1.05rem;color:var(--brand);
+    margin-bottom:.35rem;line-height:1.5;
+  }
+  .news-summary{
+    color:var(--muted);font-size:.9rem;margin-bottom:.4rem;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .news-meta{
+    font-size:.78rem;color:var(--muted);
+    display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;
+  }
+  .news-meta .badge{
+    display:inline-block;padding:.1rem .5rem;
+    background:var(--line);border-radius:5px;font-size:.72rem;
+  }
+
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(8,15,30,.6);
+    z-index:2000;display:none;align-items:flex-start;justify-content:center;
+    padding:2rem 1rem;overflow-y:auto;
+  }
+  .modal-backdrop.show{display:flex}
+
+  .modal{
+    background:var(--surface);border-radius:20px;max-width:720px;width:100%;
+    padding:2rem;position:relative;box-shadow:0 24px 64px rgba(0,0,0,.25);
+    margin:auto;animation:modalIn .25s ease;
+  }
+  @keyframes modalIn{
+    from{opacity:0;transform:translateY(20px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .modal-close{
+    position:absolute;top:1rem;left:1rem;
+    width:38px;height:38px;border-radius:10px;
+    background:var(--line);color:var(--text, #1a2233);
+    font-size:1.1rem;display:grid;place-items:center;
+    transition:background .2s;
+  }
+  body.night .modal-close{color:#e6edf7}
+  .modal-close:hover{background:var(--brand);color:#fff}
+
+  .modal h2{
+    color:var(--brand);font-size:1.4rem;
+    margin-bottom:.6rem;padding-left:3rem;line-height:1.4;
+  }
+  .modal-meta{font-size:.8rem;color:var(--muted);margin-bottom:1.2rem}
+
+  .modal-media{
+    width:100%;margin-bottom:1.2rem;border-radius:12px;
+    overflow:hidden;background:var(--line);
+  }
+  .modal-media img,
+  .modal-media video{
+    width:100%;display:block;max-height:420px;
+    object-fit:contain;background:#000;
+  }
+  .modal-media iframe{
+    width:100%;aspect-ratio:16/9;border:none;display:block;
+  }
+
+  .modal-text{
+    color:var(--text, #1a2233);
+    font-size:.98rem;line-height:1.95;
+    white-space:pre-wrap;
+  }
+  body.night .modal-text{color:#e6edf7}
+
+  .modal-attachment{
+    margin-top:1.5rem;padding-top:1.2rem;
+    border-top:1px solid var(--line);
+  }
+  .modal-attachment a{
+    display:inline-block;background:var(--brand);color:#fff;
+    padding:.6rem 1.3rem;border-radius:10px;font-weight:700;
+    font-size:.9rem;transition:background .2s,transform .18s;
+  }
+  .modal-attachment a:hover{background:var(--brand-soft);transform:translateY(-1px)}
+
+  .foot{
+    padding:1.5rem 1.25rem 1rem;
+    background:var(--surface);
+    border-top:1px solid var(--line);
+  }
+  .foot-end{
+    max-width:1180px;margin:0 auto;text-align:center;
+    color:var(--muted);font-size:.85rem;
+  }
+
+  @media (max-width:600px){
+    :root{--menu-w:80%}
+    .news-card{flex-direction:column;padding:1.1rem}
+    .news-thumb,
+    .news-thumb-ico{width:100%;height:180px}
+    .modal{padding:1.5rem}
+    .modal h2{padding-left:2.5rem;font-size:1.2rem}
+  }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <a href="/" class="brand">
+      <img src="https://b2n.ir/aumsmusic-logo1" alt="لوگو کانون موسیقی" class="brand-logo"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <span class="brand-mark" style="display:none">♪</span>
+      <span>
+        کانون موسیقی
+        <span class="brand-sub">دانشگاه علوم پزشکی اراک</span>
+      </span>
+    </a>
+
+    <div class="topbar-actions">
+      <button class="theme" id="themeBtn" title="تغییر تم">
+        <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+
+      <button class="burger" id="menuToggle" aria-label="منو" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="side-menu" id="sideMenu" aria-hidden="true">
+  <div class="side-menu-head">
+    <span>
+      کانون موسیقی
+      <span class="brand-sub">دانشگاه علوم پزشکی اراک</span>
+    </span>
+    <button class="menu-close" id="menuClose" aria-label="بستن">✕</button>
+  </div>
+
+  <ul class="menu-list">
+    <li><a href="/">خانه</a></li>
+    <li><a href="/news">اخبار</a></li>
+
+    <li class="has-submenu">
+      <button class="submenu-toggle" type="button" aria-expanded="false">
+        اجراها
+        <span class="arrow">▾</span>
+      </button>
+      <ul class="submenu">
+        <li><a href="/performances/videos">ویدیوها</a></li>
+        <li><a href="/performances/music">موسیقی</a></li>
+      </ul>
+    </li>
+
+    <li><a href="/archive">مطالب و آرشیو</a></li>
+    <li><a href="/announcements">اطلاعیه‌ها</a></li>
+    <li><a href="/council">شورای مرکزی</a></li>
+    <li><a href="/about">درباره ما</a></li>
+    <li><a href="/social">شبکه‌های اجتماعی</a></li>
+    <li><a href="/join">عضویت</a></li>
+  </ul>
+</nav>
+
+<main class="news-page">
+  <div class="news-wrap">
+
+    <div class="page-title">
+      <h1>اخبار</h1>
+      <p>آخرین رویدادها و اطلاعیه‌های کانون موسیقی</p>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="جستجو در متن اخبار...">
+      <button type="button" id="searchBtn">جستجو</button>
+    </div>
+
+    <div id="newsContainer">
+      <div class="state-box">
+        <h3>در حال بارگذاری...</h3>
+        <p>لطفاً چند لحظه صبر کنید.</p>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<footer class="foot">
+  <div class="foot-end">© ۱۴۰۴ کانون موسیقی دانشگاه علوم پزشکی اراک</div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  "use strict";
+
+  /* =====================================================
+     تنظیمات Google Sheets
+     ===================================================== */
+  var SHEET_ID   = "1i-AxW74l3ni7E4n8JRhYepPyVFGsu1XjQxGGI9-wKHs";
+  var SHEET_GID  = "0";            // تب اول = news1
+  var SHEET_NAME = "news1";        // fallback
+
+  /* ---------- منو و تم ---------- */
+  var menuToggle  = document.getElementById('menuToggle');
+  var menuClose   = document.getElementById('menuClose');
+  var sideMenu    = document.getElementById('sideMenu');
+  var overlay     = document.getElementById('overlay');
+  var subBtns     = document.querySelectorAll('.submenu-toggle');
+  var themeBtn    = document.getElementById('themeBtn');
+
+  var saved = localStorage.getItem('aums_theme_v3');
+  if(saved === 'night') document.body.classList.add('night');
+  else if(saved === 'day') document.body.classList.remove('night');
+  else if(window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('night');
+
+  themeBtn.addEventListener('click', function(){
+    document.body.classList.toggle('night');
+    localStorage.setItem('aums_theme_v3', document.body.classList.contains('night') ? 'night' : 'day');
+  });
+
+  function openMenu(){
+    sideMenu.classList.add('open');
+    overlay.classList.add('show');
+    menuToggle.classList.add('open');
+    menuToggle.setAttribute('aria-expanded', 'true');
+    sideMenu.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu(){
+    sideMenu.classList.remove('open');
+    overlay.classList.remove('show');
+    menuToggle.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    sideMenu.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  menuToggle.addEventListener('click', function(){
+    if(sideMenu.classList.contains('open')) closeMenu();
+    else openMenu();
+  });
+  menuClose.addEventListener('click', closeMenu);
+  overlay.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeMenu();
+  });
+  subBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var submenu = btn.nextElementSibling;
+      var isOpen = btn.getAttribute('aria-expanded') === 'true';
+      subBtns.forEach(function(other){
+        if(other !== btn){
+          other.setAttribute('aria-expanded', 'false');
+          other.nextElementSibling.classList.remove('open');
+        }
+      });
+      btn.setAttribute('aria-expanded', String(!isOpen));
+      submenu.classList.toggle('open', !isOpen);
+    });
+  });
+
+  /* =====================================================
+     دریافت از Google Sheets
+     ===================================================== */
+  var newsContainer = document.getElementById('newsContainer');
+  var searchInput   = document.getElementById('searchInput');
+  var searchBtn     = document.getElementById('searchBtn');
+  var modalBackdrop = document.getElementById('modalBackdrop');
+  var modalContent  = document.getElementById('modalContent');
+
+  var allNews = [];
+  var currentQuery = '';
+
+  function showState(title, desc, hint){
+    newsContainer.innerHTML =
+      '<div class="state-box">' +
+        '<h3>' + title + '</h3>' +
+        '<p>' + (desc || '') + '</p>' +
+        (hint ? '<div class="hint">' + hint + '</div>' : '') +
+      '</div>';
+  }
+
+  function buildUrl(gid){
+    if(gid !== null && gid !== undefined && gid !== ""){
+      return 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+             '/gviz/tq?tqx=out:json&gid=' + encodeURIComponent(gid) +
+             '&_=' + Date.now();
+    }
+    return 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+           '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(SHEET_NAME) +
+           '&_=' + Date.now();
+  }
+
+  function fetchSheet(url){
+    return fetch(url)
+      .then(function(res){
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function(text){
+        var start = text.indexOf('{');
+        var end   = text.lastIndexOf('}');
+        if(start === -1 || end === -1){
+          throw new Error('پاسخ نامعتبر (احتمالاً دسترسی ندارید)');
+        }
+        return JSON.parse(text.substring(start, end + 1));
+      });
+  }
+
+  /* ---------- پارس عمودی (ساختار واقعی شما) ----------
+     ردیف 1: نوع (متن/تصویر/ویدیو)
+     ردیف 2: متن خبر
+     ردیف 3: لینک تصویر
+     ردیف 4: لینک ویدیو
+     ردیف 5: لینک پیوست (فعال/نه)
+     ردیف 6: لینک پیوست
+     ردیف 7: متن لینک
+     ردیف 8: تاریخ خبر
+     ردیف 9: زمان خبر
+     ستون 1: نام فیلدها
+     ستون 2 به بعد: خبرهای واقعی
+  */
+  function parseTable(json){
+    if(!json || !json.table || !json.table.rows) return [];
+
+    var rows = json.table.rows;
+    if(rows.length === 0) return [];
+
+    /* حداکثر تعداد ستون */
+    var maxCols = 0;
+    rows.forEach(function(r){
+      if(r.c && r.c.length > maxCols) maxCols = r.c.length;
+    });
+
+    /* خواندن نام فیلدها از ستون اول */
+    function cell(rowIdx, colIdx){
+      var r = rows[rowIdx];
+      if(!r || !r.c || !r.c[colIdx]) return '';
+      var v = r.c[colIdx].v;
+      if(v === null || v === undefined) return '';
+      return String(v).trim();
+    }
+
+    var fieldNames = [];
+    for(var r = 0; r < rows.length; r++){
+      fieldNames.push(cell(r, 0).toLowerCase());
+    }
+
+    /* نگاشت نام فیلد → کلید داخلی */
+    function mapField(name){
+      name = name.replace(/\s+/g, ' ').trim();
+      if(name.indexOf('نوع') !== -1) return 'type';
+      if(name.indexOf('متن خبر') !== -1 || name === 'متن' || name === 'متن کامل') return 'content';
+      if(name.indexOf('لینک تصویر') !== -1 || name.indexOf('تصویر') !== -1) return 'image';
+      if(name.indexOf('لینک ویدیو') !== -1 || name.indexOf('ویدیو') !== -1) return 'video';
+      if(name.indexOf('پیوست') !== -1 && name.indexOf('لینک') === -1) return 'attachFlag';
+      if(name.indexOf('لینک پیوست') !== -1) return 'attachUrl';
+      if(name.indexOf('متن لینک') !== -1) return 'attachText';
+      if(name.indexOf('تاریخ') !== -1) return 'date';
+      if(name.indexOf('زمان') !== -1) return 'time';
+      return null;
+    }
+
+    var fieldMap = {};
+    fieldNames.forEach(function(name, idx){
+      var key = mapField(name);
+      if(key) fieldMap[key] = idx;
+    });
+
+    /* هر ستون از 2 به بعد = یک خبر */
+    var result = [];
+    for(var col = 1; col < maxCols; col++){
+      function get(key){
+        var idx = fieldMap[key];
+        if(idx === undefined) return '';
+        return cell(idx, col);
+      }
+
+      var type = get('type').toLowerCase();
+      if(type === 'تصویر') type = 'image';
+      else if(type === 'ویدیو') type = 'video';
+      else type = 'text';
+
+      var content = get('content');
+      if(!content) continue; // خبر خالی
+
+      var attachFlag = get('attachFlag').toLowerCase();
+      var attachUrl  = get('attachUrl');
+      var attachText = get('attachText');
+
+      /* تاریخ و زمان */
+      var date = get('date');
+      var time = get('time');
+      var dateTime = '';
+      if(date){
+        dateTime = date;
+        if(time) dateTime += ' - ' + time;
+      }
+
+      /* عنوان خبر: اولین خط از متن */
+      var lines = content.split(/\r?\n/).filter(function(l){ return l.trim(); });
+      var title = lines[0] || 'خبر';
+      var summary = lines.slice(1).join(' ').substring(0, 200);
+
+      /* پیوست: فقط اگه فعال بود */
+      var attach = '';
+      if(attachFlag.indexOf('فعال') !== -1 && attachUrl){
+        attach = attachUrl;
+      }
+
+      result.push({
+        type: type,
+        title: title,
+        summary: summary || title,
+        content: content,
+        image: get('image'),
+        video: get('video'),
+        attach: attach,
+        attachText: attachText || 'مشاهده پیوست',
+        date: dateTime
+      });
+    }
+
+    return result;
+  }
+
+  function loadNews(){
+    showState('در حال بارگذاری...', 'لطفاً چند لحظه صبر کنید.');
+
+    var url = buildUrl(SHEET_GID);
+
+    fetchSheet(url)
+      .then(function(json){
+        var parsed = parseTable(json);
+        if(parsed.length === 0){
+          return fetchSheet(buildUrl("")).then(function(json2){
+            var parsed2 = parseTable(json2);
+            if(parsed2.length === 0){
+              showState(
+                'خبری یافت نشد',
+                'شیت متصل شد ولی داده‌ای در آن پیدا نشد.',
+                'مطمئن شو که شیت <b>news1</b> داده دارد و <b>gid</b> درست تنظیم شده است.<br>' +
+                'gid = ' + SHEET_GID + ' | sheet = ' + SHEET_NAME
+              );
+              return;
+            }
+            allNews = parsed2;
+            renderNews();
+          });
+        }
+        allNews = parsed;
+        renderNews();
+      })
+      .catch(function(err){
+        console.error(err);
+        showState(
+          'خطا در بارگذاری اخبار',
+          'لطفاً اتصال اینترنت را بررسی کنید یا بعداً دوباره سر بزنید.',
+          'جزئیات فنی: ' + (err && err.message ? err.message : 'نامشخص') +
+          '<br>URL: ' + buildUrl(SHEET_GID)
+        );
+      });
+  }
+
+  function renderNews(){
+    var q = currentQuery.toLowerCase().trim();
+    var list = allNews.filter(function(n){
+      if(!q) return true;
+      return ((n.title || '') + ' ' + (n.summary || '') + ' ' + (n.content || ''))
+             .toLowerCase().indexOf(q) !== -1;
+    });
+
+    if(list.length === 0){
+      showState('خبری یافت نشد', q ? 'عبارت دیگری را امتحان کنید.' : 'هنوز خبری ثبت نشده است.');
+      return;
+    }
+
+    var html = '<div class="news-list">';
+    list.forEach(function(item, idx){
+      var thumb;
+      if(item.type === 'image' && item.image){
+        thumb = '<img class="news-thumb" src="' + item.image + '" alt="" onerror="this.style.display=\'none\'">';
+      } else if(item.type === 'video' && item.video){
+        thumb = '<div class="news-thumb-ico">▶</div>';
+      } else {
+        thumb = '<div class="news-thumb-ico">♪</div>';
+      }
+
+      var badge;
+      if(item.type === 'image') badge = '<span class="badge">تصویری</span>';
+      else if(item.type === 'video') badge = '<span class="badge">ویدیو</span>';
+      else badge = '<span class="badge">متنی</span>';
+
+      html +=
+        '<div class="news-card" data-idx="' + idx + '">' +
+          thumb +
+          '<div class="news-body">' +
+            '<h3 class="news-title">' + esc(item.title) + '</h3>' +
+            '<p class="news-summary">' + esc(item.summary) + '</p>' +
+            '<div class="news-meta">' +
+              badge +
+              (item.date ? '<span>·</span><span>' + esc(item.date) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    });
+    html += '</div>';
+
+    newsContainer.innerHTML = html;
+
+    newsContainer.querySelectorAll('.news-card').forEach(function(card){
+      card.addEventListener('click', function(){
+        var i = parseInt(card.getAttribute('data-idx'), 10);
+        openModal(list[i]);
+      });
+    });
+  }
+
+  function openModal(item){
+    var mediaHTML = '';
+    if(item.type === 'image' && item.image){
+      mediaHTML = '<div class="modal-media"><img src="' + item.image + '" alt=""></div>';
+    } else if(item.type === 'video' && item.video){
+      mediaHTML = '<div class="modal-media">' + makeVideoEmbed(item.video) + '</div>';
+    }
+
+    var attachHTML = '';
+    if(item.attach){
+      attachHTML =
+        '<div class="modal-attachment">' +
+          '<a href="' + item.attach + '" target="_blank" rel="noopener">' +
+            esc(item.attachText || 'مشاهده پیوست') + ' ←' +
+          '</a>' +
+        '</div>';
+    }
+
+    modalContent.innerHTML =
+      '<button class="modal-close" id="modalCloseBtn" aria-label="بستن">✕</button>' +
+      '<h2>' + esc(item.title) + '</h2>' +
+      (item.date ? '<div class="modal-meta">' + esc(item.date) + '</div>' : '') +
+      mediaHTML +
+      '<div class="modal-text">' + esc(item.content) + '</div>' +
+      attachHTML;
+
+    modalBackdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  }
+
+  function closeModal(){
+    modalBackdrop.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+  modalBackdrop.addEventListener('click', function(e){
+    if(e.target === modalBackdrop) closeModal();
+  });
+
+  function makeVideoEmbed(url){
+    var yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+    if(yt){
+      return '<iframe src="https://www.youtube.com/embed/' + yt[1] + '" allowfullscreen></iframe>';
+    }
+    var ap = url.match(/aparat\.com\/v\/([A-Za-z0-9]+)/);
+    if(ap){
+      return '<iframe src="https://www.aparat.com/video/video/embed/videohash/' + ap[1] + '/vt/frame" allowfullscreen></iframe>';
+    }
+    if(/\.(mp4|webm|ogg)(\?|$)/i.test(url)){
+      return '<video src="' + url + '" controls></video>';
+    }
+    return '<a href="' + url + '" target="_blank" rel="noopener" style="display:block;padding:1rem;text-align:center;color:var(--brand)">مشاهده ویدیو ←</a>';
+  }
+
+  function esc(s){
+    if(s === null || s === undefined) return '';
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/\n/g, '<br>');
+  }
+
+  searchBtn.addEventListener('click', function(){
+    currentQuery = searchInput.value;
+    renderNews();
+  });
+  searchInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      currentQuery = searchInput.value;
+      renderNews();
+    }
+  });
+
+  loadNews();
+
+});
+</script>
+
+</body>
+</html>
