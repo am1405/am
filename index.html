@@ -248,7 +248,6 @@
   }
   .section-head .see-all:hover{transform:translateX(-3px)}
 
-  /* بخش‌ها مخفی به‌صورت پیش‌فرض */
   .content-section{display:none}
   .content-section.active{display:block}
 
@@ -256,6 +255,11 @@
   .grid-3{
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:1.2rem;
+  }
+  .grid-4{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
     gap:1.2rem;
   }
   .card{
@@ -364,11 +368,105 @@
     color:var(--muted);
   }
 
-  /* ============ فوتر ============ */
+  /* ============ باکس پایانی (CTA) ============ */
+  .cta-box{
+    background:linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+    color:#fff;
+    border-radius:24px;
+    padding:3rem 2rem;
+    margin:1rem auto 0;
+    max-width:1180px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 20px 48px rgba(29,78,216,.25);
+  }
+  .cta-box::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,.1) 0%, transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(255,255,255,.08) 0%, transparent 45%);
+    pointer-events:none;
+  }
+  .cta-inner{
+    position:relative;
+    z-index:2;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:2rem;
+    align-items:start;
+  }
+  .cta-col h3{
+    font-size:1.1rem;
+    margin-bottom:1rem;
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    font-weight:700;
+  }
+  .cta-col p{
+    font-size:.9rem;
+    line-height:1.9;
+    opacity:.95;
+    margin-bottom:.5rem;
+  }
+  .cta-col a{
+    display:inline-flex;
+    align-items:center;
+    gap:.5rem;
+    color:#fff;
+    font-size:.9rem;
+    padding:.4rem 0;
+    transition:transform .2s;
+    word-break:break-all;
+  }
+  .cta-col a:hover{transform:translateX(-4px)}
+  .cta-col a svg{
+    width:18px;
+    height:18px;
+    flex-shrink:0;
+    opacity:.9;
+  }
+  .cta-logo{
+    display:flex;
+    align-items:center;
+    gap:.7rem;
+    margin-bottom:1.2rem;
+    font-weight:800;
+    font-size:1.1rem;
+  }
+  .cta-logo-box{
+    width:48px;height:48px;
+    border-radius:50%;
+    background:#fff;
+    display:grid;
+    place-items:center;
+    overflow:hidden;
+    flex-shrink:0;
+    border:2px solid rgba(255,255,255,.5);
+  }
+  .cta-logo-box img{
+    width:100%;height:100%;
+    object-fit:cover;
+  }
+  .cta-logo-box span{
+    color:var(--brand);
+    font-size:1.4rem;
+  }
+  .cta-logo small{
+    display:block;
+    font-size:.7rem;
+    font-weight:400;
+    opacity:.9;
+  }
+
+  /* ============ فوتر (کپی‌رایت) ============ */
   .foot{
-    padding:1.5rem 1.25rem 1rem;
+    padding:2rem 1.25rem 1.5rem;
     background:var(--surface);
     border-top:1px solid var(--line);
+    margin-top:2rem;
   }
   .foot-end{
     max-width:1180px;margin:0 auto;text-align:center;
@@ -381,6 +479,7 @@
     .hero-logo{width:74px;height:74px}
     .section{padding:2.5rem 1.25rem}
     .section-head h2{font-size:1.2rem}
+    .cta-box{padding:2rem 1.5rem;border-radius:20px}
   }
 </style>
 </head>
@@ -478,7 +577,7 @@
       <h2>تازه‌های اجراها</h2>
       <a href="/performances/videos" class="see-all">مشاهده همه ←</a>
     </div>
-    <div id="performancesGrid" class="grid-3"></div>
+    <div id="performancesGrid" class="grid-4"></div>
   </div>
 </section>
 
@@ -494,7 +593,7 @@
 </section>
 
 <!-- ============ دسترسی سریع ============ -->
-<section class="section" style="padding-top:1.5rem">
+<section class="section" style="padding-top:1.5rem;padding-bottom:1.5rem">
   <div class="wrap">
 
     <div class="section-head">
@@ -632,6 +731,104 @@
   </div>
 </section>
 
+<!-- ============ باکس پایانی (CTA) ============ -->
+<section class="section" style="padding-top:1rem;padding-bottom:1rem">
+  <div class="cta-box">
+
+    <div class="cta-inner">
+
+      <!-- معرفی -->
+      <div class="cta-col">
+        <div class="cta-logo">
+          <div class="cta-logo-box">
+            <img src="https://b2n.ir/aumsmusic-logo1" alt="لوگو"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <span style="display:none">♪</span>
+          </div>
+          <span>
+            کانون موسیقی
+            <small>دانشگاه علوم پزشکی اراک</small>
+          </span>
+        </div>
+        <p>
+          کانون موسیقی دانشگاه علوم پزشکی اراک، فضایی برای دانشجویان علاقه‌مند
+          به موسیقی است. ما با همت دانشجویان با انگیزه در سال ۱۴۰۴ شکل گرفتیم
+          و به فعالیت‌های هنری خود ادامه می‌دهیم.
+        </p>
+      </div>
+
+      <!-- کانال تلگرام -->
+      <div class="cta-col">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M22 3L2 10.5l6 2 2 6.5 3-3.5 5 4 4-16.5zM9.5 13.5l8-5.5-6.5 6.5-.5 4-1-5z"/>
+          </svg>
+          کانال تلگرام
+        </h3>
+        <a href="https://t.me/aumsmusic" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M22 3L2 10.5l6 2 2 6.5 3-3.5 5 4 4-16.5zM9.5 13.5l8-5.5-6.5 6.5-.5 4-1-5z"/>
+          </svg>
+          t.me/aumsmusic
+        </a>
+        <h3 style="margin-top:1.2rem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          وب‌سایت
+        </h3>
+        <a href="https://aumsmusic.ir" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          aumsmusic.ir
+        </a>
+      </div>
+
+      <!-- آدرس و ارتباط -->
+      <div class="cta-col">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          آدرس
+        </h3>
+        <p>
+          اراک، دانشگاه علوم پزشکی اراک،
+          مجتمع دانشگاهی پیامبر اعظم
+        </p>
+
+        <h3 style="margin-top:1.2rem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          ارتباط با ما
+        </h3>
+        <a href="https://t.me/amirrmq" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M22 3L2 10.5l6 2 2 6.5 3-3.5 5 4 4-16.5zM9.5 13.5l8-5.5-6.5 6.5-.5 4-1-5z"/>
+          </svg>
+          روابط عمومی: @amirrmq
+        </a>
+        <a href="https://t.me/Arminbakhshesh" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M22 3L2 10.5l6 2 2 6.5 3-3.5 5 4 4-16.5zM9.5 13.5l8-5.5-6.5 6.5-.5 4-1-5z"/>
+          </svg>
+          دبیر کانون: @Arminbakhshesh
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ فوتر (کپی‌رایت) ============ -->
 <footer class="foot">
   <div class="foot-end">© ۱۴۰۴ کانون موسیقی دانشگاه علوم پزشکی اراک</div>
 </footer>
@@ -691,8 +888,6 @@ document.addEventListener('DOMContentLoaded', function(){
 
   /* =====================================================
      بارگذاری محتوای بخش‌ها از JSON
-     - هر بخش فقط وقتی نمایش داده می‌شه که حداقل یک آیتم داشته باشه
-     - اگه خطا یا خالی بود، بخش مخفی می‌مونه
      ===================================================== */
   var announcementsSection = document.getElementById('announcementsSection');
   var newsSection          = document.getElementById('newsSection');
@@ -728,7 +923,6 @@ document.addEventListener('DOMContentLoaded', function(){
     return s;
   }
 
-  /* نمایش بخش (فعال کردن) */
   function showSection(section){
     if(section) section.classList.add('active');
   }
@@ -754,7 +948,7 @@ document.addEventListener('DOMContentLoaded', function(){
         announcementsGrid.innerHTML = html;
         showSection(announcementsSection);
       })
-      .catch(function(){ /* خطا → بخش مخفی */ });
+      .catch(function(){});
   }
 
   /* --- اخبار --- */
@@ -781,7 +975,7 @@ document.addEventListener('DOMContentLoaded', function(){
       .catch(function(){});
   }
 
-  /* --- اجراها (ترکیب ویدیو + موسیقی) --- */
+  /* --- اجراها: ۲ ویدیو + ۲ موسیقی --- */
   function loadPerformances(){
     var reqVideo = fetch('/performances/videos/videos.json?_=' + Date.now())
       .then(function(res){ return res.ok ? res.json() : []; })
@@ -792,10 +986,10 @@ document.addEventListener('DOMContentLoaded', function(){
       .catch(function(){ return []; });
 
     Promise.all([reqVideo, reqMusic]).then(function(results){
-      var videos = (results[0] || []).map(function(v){ return { type: 'video', item: v }; });
-      var musics = (results[1] || []).map(function(m){ return { type: 'audio', item: m }; });
+      var videos = (results[0] || []).slice(0, 2).map(function(v){ return { type: 'video', item: v }; });
+      var musics = (results[1] || []).slice(0, 2).map(function(m){ return { type: 'audio', item: m }; });
 
-      var combined = videos.concat(musics).slice(0, 3);
+      var combined = videos.concat(musics);
       if(combined.length === 0) return;
 
       var html = '';
