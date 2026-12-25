@@ -274,7 +274,7 @@
   .modal-text{
     color:#1a2233;
     font-size:.98rem;line-height:1.95;
-    white-space:pre-wrap;
+    word-break:break-word;
   }
   body.night .modal-text{color:#e6edf7}
 
@@ -450,6 +450,35 @@ document.addEventListener('DOMContentLoaded', function(){
   var allVideos = [];
   var currentQuery = '';
 
+  /* =====================================================
+     تبدیل متن با $ و $$ به HTML
+     - $$ → یک خط خالی (پاراگراف جدید)
+     - $  → خط جدید
+     ===================================================== */
+  function formatText(raw){
+    if(raw === null || raw === undefined) return '';
+    var s = String(raw);
+
+    /* ابتدا کاراکترهای HTML رو escape کن */
+    s = s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    /* $$ → پاراگراف جدید (یک خط خالی) */
+    s = s.replace(/\$\$/g, '\n\n');
+
+    /* $ → خط جدید */
+    s = s.replace(/\$/g, '\n');
+
+    /* خط جدید → <br> */
+    s = s.replace(/\n/g, '<br>');
+
+    return s;
+  }
+
   function showState(title, desc){
     videosContainer.innerHTML =
       '<div class="state-box">' +
@@ -465,8 +494,7 @@ document.addEventListener('DOMContentLoaded', function(){
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;')
-      .replace(/\n/g, '<br>');
+      .replace(/'/g, '&#39;');
   }
 
   function normalize(item){
@@ -522,7 +550,7 @@ document.addEventListener('DOMContentLoaded', function(){
       '<h2>' + esc(item.title) + '</h2>' +
       (dateStr ? '<div class="modal-meta">' + esc(dateStr) + '</div>' : '') +
       mediaHTML +
-      '<div class="modal-text">' + esc(item.content) + '</div>' +
+      '<div class="modal-text">' + formatText(item.content) + '</div>' +
       attachHTML;
 
     modalBackdrop.classList.add('show');
@@ -577,12 +605,13 @@ document.addEventListener('DOMContentLoaded', function(){
 
       actionsHTML += '</div>';
 
+      /* خلاصه هم با $ و $$ فرمت می‌شه */
       html +=
         '<div class="video-card" data-idx="' + idx + '">' +
           thumb +
           '<div class="video-body">' +
             '<h3 class="video-title">' + esc(item.title) + '</h3>' +
-            '<p class="video-summary">' + esc(item.summary) + '</p>' +
+            '<p class="video-summary">' + formatText(item.summary) + '</p>' +
             '<div class="video-meta">' +
               '<span class="badge">ویدیویی</span>' +
               (dateStr ? '<span>·</span><span>' + esc(dateStr) + '</span>' : '') +
