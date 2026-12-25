@@ -1,19 +1,53 @@
 {
   "items": [
-    { "title": "خانه", "link": "/" },
-    { "title": "اخبار", "link": "/news" },
+    {
+      "title": "خانه",
+      "link": "/"
+    },
+    {
+      "title": "اخبار",
+      "link": "/news"
+    },
     {
       "title": "اجراها",
       "children": [
-        { "title": "ویدیوها", "link": "/performances/videos" },
-        { "title": "موسیقی", "link": "/performances/music" }
+        {
+          "title": "ویدیوها",
+          "link": "/performances/videos"
+        },
+        {
+          "title": "موسیقی",
+          "link": "/performances/music"
+        }
       ]
     },
-    { "title": "مطالب و آرشیو", "link": "/archive" },
-    { "title": "اطلاعیه‌ها", "link": "/announcements" },
-    { "title": "شورای مرکزی", "link": "/council" },
-    { "title": "درباره ما", "link": "/about" },
-    { "title": "شبکه‌های اجتماعی", "link": "/social" },
-    { "title": "عضویت", "link": "/join" }
+    {
+      "title": "مطالب و آرشیو",
+      "link": "/archive"
+    },
+    {
+      "title": "اطلاعیه‌ها",
+      "link": "/announcements"
+    },
+    {
+      "title": "شورای مرکزی",
+      "link": "/council"
+    },
+    {
+      "title": "درباره ما",
+      "link": "/about"
+    },
+    {
+      "title": "شبکه‌های اجتماعی",
+      "link": "/social"
+    },
+    {
+      "title": "عضویت",
+      "link": "/join"
+    },
+    {
+      "title": "تستتتتتتت",
+      "link": "/join"
+    }
   ]
 }
