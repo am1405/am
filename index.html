@@ -42,7 +42,6 @@
     --lift:0 8px 24px rgba(0,0,0,.45);
   }
 
-  /* ============ هدر ============ */
   .topbar{
     position:sticky;top:0;z-index:900;
     background:var(--surface);
@@ -78,7 +77,6 @@
   .burger.open span:nth-child(2){opacity:0}
   .burger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
 
-  /* ============ منوی کشویی ============ */
   .side-menu{
     position:fixed;top:0;right:0;width:var(--menu-w);height:100vh;
     background:var(--surface);border-left:1px solid var(--line);
@@ -136,7 +134,6 @@
 
   .topbar-actions{display:flex;align-items:center;gap:.4rem}
 
-  /* ============ هیرو ============ */
   .hero{
     position:relative;
     padding:4rem 1.25rem 4.5rem;
@@ -211,7 +208,6 @@
   .hero-btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
   .hero-btn.ghost:hover{background:#fff;color:#1d4ed8}
 
-  /* ============ سکشن‌ها ============ */
   .section{padding:3rem 1.25rem}
   .wrap{max-width:1180px;margin:0 auto}
   .section-head{
@@ -251,7 +247,6 @@
   .content-section{display:none}
   .content-section.active{display:block}
 
-  /* ============ کارت‌های عمومی ============ */
   .grid-3{
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
@@ -324,7 +319,6 @@
   }
   .card .go:hover{gap:.5rem}
 
-  /* ============ دسترسی سریع ============ */
   .quick-access{
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
@@ -368,7 +362,6 @@
     color:var(--muted);
   }
 
-  /* ============ باکس پایانی (CTA) ============ */
   .cta-box{
     background:linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
     color:#fff;
@@ -461,44 +454,6 @@
     opacity:.9;
   }
 
-  /* کارت ارتباط با ما با آیدی در خط بعدی */
-  .cta-contact{
-    display:block;
-    color:#fff;
-    padding:.6rem 0;
-    transition:transform .2s;
-    border-bottom:1px solid rgba(255,255,255,.15);
-  }
-  .cta-contact:last-child{border-bottom:none}
-  .cta-contact:hover{transform:translateX(-4px)}
-  .cta-contact .cta-contact-role{
-    font-size:.78rem;
-    opacity:.85;
-    display:block;
-    margin-bottom:.15rem;
-  }
-  .cta-contact .cta-contact-name{
-    font-size:.95rem;
-    font-weight:700;
-    display:block;
-    margin-bottom:.15rem;
-  }
-  .cta-contact .cta-contact-id{
-    font-size:.88rem;
-    opacity:.9;
-    display:inline-flex;
-    align-items:center;
-    gap:.35rem;
-    direction:ltr;
-    font-family:system-ui,sans-serif;
-  }
-  .cta-contact .cta-contact-id svg{
-    width:15px;
-    height:15px;
-    flex-shrink:0;
-  }
-
-  /* ============ فوتر ============ */
   .foot{
     padding:2rem 1.25rem 1.5rem;
     background:var(--surface);
@@ -565,7 +520,6 @@
   </ul>
 </nav>
 
-<!-- ============ هیرو ============ -->
 <section class="hero">
   <div class="hero-content">
 
@@ -585,7 +539,6 @@
   </div>
 </section>
 
-<!-- ============ اطلاعیه‌های مهم ============ -->
 <section class="section content-section" id="announcementsSection" style="padding-bottom:1.5rem">
   <div class="wrap">
     <div class="section-head">
@@ -596,7 +549,6 @@
   </div>
 </section>
 
-<!-- ============ آخرین اخبار ============ -->
 <section class="section content-section" id="newsSection" style="padding-top:1.5rem;padding-bottom:1.5rem">
   <div class="wrap">
     <div class="section-head">
@@ -607,7 +559,6 @@
   </div>
 </section>
 
-<!-- ============ تازه‌های اجراها ============ -->
 <section class="section content-section" id="performancesSection" style="padding-top:1.5rem;padding-bottom:1.5rem">
   <div class="wrap">
     <div class="section-head">
@@ -618,7 +569,6 @@
   </div>
 </section>
 
-<!-- ============ مطالب و آرشیو ============ -->
 <section class="section content-section" id="archiveSection" style="padding-top:1.5rem;padding-bottom:1.5rem">
   <div class="wrap">
     <div class="section-head">
@@ -629,7 +579,6 @@
   </div>
 </section>
 
-<!-- ============ دسترسی سریع ============ -->
 <section class="section" style="padding-top:1.5rem;padding-bottom:1.5rem">
   <div class="wrap">
 
@@ -768,13 +717,11 @@
   </div>
 </section>
 
-<!-- ============ باکس پایانی (CTA) ============ -->
 <section class="section" style="padding-top:1rem;padding-bottom:1rem">
   <div class="cta-box">
 
     <div class="cta-inner">
 
-      <!-- معرفی -->
       <div class="cta-col">
         <div class="cta-logo">
           <div class="cta-logo-box">
@@ -794,7 +741,6 @@
         </p>
       </div>
 
-      <!-- کانال تلگرام -->
       <div class="cta-col">
         <h3>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -826,7 +772,6 @@
         </a>
       </div>
 
-      <!-- آدرس و ارتباط -->
       <div class="cta-col">
         <h3>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -846,27 +791,17 @@
           </svg>
           ارتباط با ما
         </h3>
-
-        <a href="https://t.me/amirrmq" target="_blank" rel="noopener" class="cta-contact">
-          <span class="cta-contact-role">روابط عمومی کانون</span>
-          <span class="cta-contact-name">امیرحسین مشتاقی</span>
-          <span class="cta-contact-id">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M22 3L2 10.5l6 2 2 6.5 3-3.5 5 4 4-16.5zM9.5 13.5l8-5.5-6.5 6.5-.5 4-1-5z"/>
-            </svg>
-            @amirrmq
-          </span>
+        <a href="https://t.me/amirrmq" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M22 3L2 10.5l6 2 2 6.5 3-3.5 5 4 4-16.5zM9.5 13.5l8-5.5-6.5 6.5-.5 4-1-5z"/>
+          </svg>
+          روابط عمومی: امیرحسین مشتاقی — @amirrmq
         </a>
-
-        <a href="https://t.me/Arminbakhshesh" target="_blank" rel="noopener" class="cta-contact">
-          <span class="cta-contact-role">دبیر کانون</span>
-          <span class="cta-contact-name">محمد آرمین بخشش</span>
-          <span class="cta-contact-id">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M22 3L2 10.5l6 2 2 6.5 3-3.5 5 4 4-16.5zM9.5 13.5l8-5.5-6.5 6.5-.5 4-1-5z"/>
-            </svg>
-            @Arminbakhshesh
-          </span>
+        <a href="https://t.me/Arminbakhshesh" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M22 3L2 10.5l6 2 2 6.5 3-3.5 5 4 4-16.5zM9.5 13.5l8-5.5-6.5 6.5-.5 4-1-5z"/>
+          </svg>
+          دبیر کانون: محمد آرمین بخشش — @Arminbakhshesh
         </a>
       </div>
 
@@ -875,7 +810,6 @@
   </div>
 </section>
 
-<!-- ============ فوتر ============ -->
 <footer class="foot">
   <div class="foot-end">© ۱۴۰۴ کانون موسیقی دانشگاه علوم پزشکی اراک</div>
 </footer>
@@ -886,7 +820,6 @@
 document.addEventListener('DOMContentLoaded', function(){
   "use strict";
 
-  /* ---------- منو و تم ---------- */
   var menuToggle  = document.getElementById('menuToggle');
   var menuClose   = document.getElementById('menuClose');
   var sideMenu    = document.getElementById('sideMenu');
@@ -933,9 +866,6 @@ document.addEventListener('DOMContentLoaded', function(){
     if(e.key === 'Escape') closeMenu();
   });
 
-  /* =====================================================
-     بارگذاری محتوای بخش‌ها از JSON
-     ===================================================== */
   var announcementsSection = document.getElementById('announcementsSection');
   var newsSection          = document.getElementById('newsSection');
   var performancesSection  = document.getElementById('performancesSection');
@@ -974,7 +904,6 @@ document.addEventListener('DOMContentLoaded', function(){
     if(section) section.classList.add('active');
   }
 
-  /* --- اطلاعیه‌ها --- */
   function loadAnnouncements(){
     fetch('/announcements/announcements.json?_=' + Date.now())
       .then(function(res){ return res.ok ? res.json() : []; })
@@ -998,7 +927,6 @@ document.addEventListener('DOMContentLoaded', function(){
       .catch(function(){});
   }
 
-  /* --- اخبار --- */
   function loadNews(){
     fetch('/news/news.json?_=' + Date.now())
       .then(function(res){ return res.ok ? res.json() : []; })
@@ -1022,7 +950,6 @@ document.addEventListener('DOMContentLoaded', function(){
       .catch(function(){});
   }
 
-  /* --- اجراها: ۲ ویدیو + ۲ موسیقی --- */
   function loadPerformances(){
     var reqVideo = fetch('/performances/videos/videos.json?_=' + Date.now())
       .then(function(res){ return res.ok ? res.json() : []; })
@@ -1059,7 +986,6 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   }
 
-  /* --- مطالب و آرشیو --- */
   function loadArchive(){
     fetch('/archive/archive.json?_=' + Date.now())
       .then(function(res){ return res.ok ? res.json() : []; })
