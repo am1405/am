@@ -42,7 +42,6 @@
     --lift:0 8px 24px rgba(0,0,0,.45);
   }
 
-  /* ============ هدر ============ */
   .topbar{
     position:sticky;top:0;z-index:900;
     background:var(--surface);
@@ -78,7 +77,6 @@
   .burger.open span:nth-child(2){opacity:0}
   .burger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
 
-  /* ============ منوی کشویی ============ */
   .side-menu{
     position:fixed;top:0;right:0;width:var(--menu-w);height:100vh;
     background:var(--surface);border-left:1px solid var(--line);
@@ -152,7 +150,7 @@
   .search-box input{
     flex:1;border:none;background:transparent;
     padding:.6rem .8rem;font-family:inherit;font-size:.95rem;
-    color:var(--text, #1a2233);outline:none;
+    color:#1a2233;outline:none;
   }
   body.night .search-box input{color:#e6edf7}
   .search-box input::placeholder{color:var(--muted)}
@@ -231,7 +229,7 @@
   .modal-close{
     position:absolute;top:1rem;left:1rem;
     width:38px;height:38px;border-radius:10px;
-    background:var(--line);color:var(--text, #1a2233);
+    background:var(--line);color:#1a2233;
     font-size:1.1rem;display:grid;place-items:center;
     transition:background .2s;
   }
@@ -258,7 +256,7 @@
   }
 
   .modal-text{
-    color:var(--text, #1a2233);
+    color:#1a2233;
     font-size:.98rem;line-height:1.95;
     white-space:pre-wrap;
   }
@@ -275,7 +273,6 @@
   }
   .modal-attachment a:hover{background:var(--brand-soft);transform:translateY(-1px)}
 
-  /* ============ فوتر ============ */
   .foot{
     padding:1.5rem 1.25rem 1rem;
     background:var(--surface);
@@ -360,7 +357,6 @@
   </ul>
 </nav>
 
-<!-- ============ محتوای اخبار ============ -->
 <main class="news-page">
   <div class="news-wrap">
 
@@ -500,12 +496,17 @@ document.addEventListener('DOMContentLoaded', function(){
         return res.text();
       })
       .then(function(text){
+        /* پاسخ gviz به شکل: /*O_o*/\ngoogle.visualization.Query.setResponse({...}); */
         var start = text.indexOf('{');
         var end   = text.lastIndexOf('}');
         if(start === -1 || end === -1){
           throw new Error('پاسخ نامعتبر (احتمالاً دسترسی ندارید)');
         }
-        return JSON.parse(text.substring(start, end + 1));
+        var json = JSON.parse(text.substring(start, end + 1));
+        if(!json || !json.table){
+          throw new Error('ساختار داده نامعتبر است');
+        }
+        return json;
       });
   }
 
@@ -513,7 +514,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function mapFieldName(name){
     name = (name || '').toLowerCase().trim().replace(/\s+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
 
-    // نوع (متن/تصویر/ویدیو)
+    // نوع
     if(name.indexOf('نوع') !== -1 ||
        name.indexOf('متن/تصویر') !== -1 ||
        name.indexOf('متن/تصویر/ویدیو') !== -1 ||
@@ -546,7 +547,7 @@ document.addEventListener('DOMContentLoaded', function(){
     return null;
   }
 
-  /* ---------- پارس ---------- */
+  /* ---------- پارس داده ---------- */
   function parseTable(json){
     if(!json || !json.table || !json.table.rows) return [];
     var rows = json.table.rows;
@@ -561,8 +562,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }
 
     /* خواندن هدر از ردیف اول */
-    var headerRow = rows[0];
-    var headerCells = headerRow.c || [];
+    var headerCells = rows[0].c || [];
     var fieldMap = {};
 
     headerCells.forEach(function(c, idx){
@@ -632,6 +632,7 @@ document.addEventListener('DOMContentLoaded', function(){
     return result;
   }
 
+  /* ---------- بارگذاری ---------- */
   function loadNews(){
     showState('در حال بارگذاری...', 'لطفاً چند لحظه صبر کنید.');
 
@@ -647,8 +648,8 @@ document.addEventListener('DOMContentLoaded', function(){
               showState(
                 'خبری یافت نشد',
                 'شیت متصل شد ولی داده‌ای در آن پیدا نشد.',
-                'ساختار شیت باید این‌طور باشد:<br>' +
-                'ردیف ۱ = نام فیلدها (نوع، متن، لینک تصویر، لینک ویدیو، لینک پیوست فعال/نه، متن لینک پیوست، لینک پیوست، تاریخ، ساعت)<br>' +
+                'ساختار مورد انتظار:<br>' +
+                'ردیف ۱ = نام فیلدها<br>' +
                 'ردیف‌های ۲ به بعد = هر ردیف یک خبر'
               );
               return;
@@ -671,6 +672,7 @@ document.addEventListener('DOMContentLoaded', function(){
       });
   }
 
+  /* ---------- نمایش لیست ---------- */
   function renderNews(){
     var q = currentQuery.toLowerCase().trim();
     var list = allNews.filter(function(n){
@@ -725,6 +727,7 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   }
 
+  /* ---------- مودال ---------- */
   function openModal(item){
     var mediaHTML = '';
     if(item.type === 'image' && item.image){
@@ -765,6 +768,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(e.target === modalBackdrop) closeModal();
   });
 
+  /* ---------- embed ویدیو ---------- */
   function makeVideoEmbed(url){
     var yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
     if(yt){
@@ -780,6 +784,7 @@ document.addEventListener('DOMContentLoaded', function(){
     return '<a href="' + url + '" target="_blank" rel="noopener" style="display:block;padding:1rem;text-align:center;color:var(--brand)">مشاهده ویدیو ←</a>';
   }
 
+  /* ---------- escape HTML ---------- */
   function esc(s){
     if(s === null || s === undefined) return '';
     return String(s)
@@ -791,6 +796,7 @@ document.addEventListener('DOMContentLoaded', function(){
       .replace(/\n/g, '<br>');
   }
 
+  /* ---------- جستجو ---------- */
   searchBtn.addEventListener('click', function(){
     currentQuery = searchInput.value;
     renderNews();
@@ -802,6 +808,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   });
 
+  /* ---------- شروع ---------- */
   loadNews();
 
 });
