@@ -205,7 +205,6 @@
     background:var(--line);border-radius:5px;font-size:.72rem;
   }
 
-  /* دکمه‌های کارت */
   .news-actions{
     display:flex;
     gap:.5rem;
@@ -223,25 +222,11 @@
     transition:background .2s,transform .15s,color .2s;
     border:1px solid transparent;
   }
-  .card-btn.primary{
-    background:var(--brand);
-    color:#fff;
-  }
-  .card-btn.primary:hover{
-    background:var(--brand-soft);
-    transform:translateY(-1px);
-  }
-  .card-btn.ghost{
-    background:transparent;
-    color:var(--brand);
-    border-color:var(--brand);
-  }
-  .card-btn.ghost:hover{
-    background:var(--brand);
-    color:#fff;
-  }
+  .card-btn.primary{background:var(--brand);color:#fff}
+  .card-btn.primary:hover{background:var(--brand-soft);transform:translateY(-1px)}
+  .card-btn.ghost{background:transparent;color:var(--brand);border-color:var(--brand)}
+  .card-btn.ghost:hover{background:var(--brand);color:#fff}
 
-  /* مودال */
   .modal-backdrop{
     position:fixed;inset:0;background:rgba(8,15,30,.6);
     z-index:2000;display:none;align-items:flex-start;justify-content:center;
@@ -365,27 +350,8 @@
     <button class="menu-close" id="menuClose" aria-label="بستن">✕</button>
   </div>
 
-  <ul class="menu-list">
-    <li><a href="/">خانه</a></li>
-    <li><a href="/news">اخبار</a></li>
-
-    <li class="has-submenu">
-      <button class="submenu-toggle" type="button" aria-expanded="false">
-        اجراها
-        <span class="arrow">▾</span>
-      </button>
-      <ul class="submenu">
-        <li><a href="/performances/videos">ویدیوها</a></li>
-        <li><a href="/performances/music">موسیقی</a></li>
-      </ul>
-    </li>
-
-    <li><a href="/archive">مطالب و آرشیو</a></li>
-    <li><a href="/announcements">اطلاعیه‌ها</a></li>
-    <li><a href="/council">شورای مرکزی</a></li>
-    <li><a href="/about">درباره ما</a></li>
-    <li><a href="/social">شبکه‌های اجتماعی</a></li>
-    <li><a href="/join">عضویت</a></li>
+  <ul class="menu-list" id="menuList">
+    <li style="padding:.5rem;color:var(--muted)">در حال بارگذاری...</li>
   </ul>
 </nav>
 
@@ -420,6 +386,9 @@
   <div class="foot-end">© ۱۴۰۴ کانون موسیقی دانشگاه علوم پزشکی اراک</div>
 </footer>
 
+<!-- اسکریپت مشترک منو -->
+<script src="/menu.js"></script>
+
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   "use strict";
@@ -431,9 +400,14 @@ document.addEventListener('DOMContentLoaded', function(){
   var menuClose   = document.getElementById('menuClose');
   var sideMenu    = document.getElementById('sideMenu');
   var overlay     = document.getElementById('overlay');
-  var subBtns     = document.querySelectorAll('.submenu-toggle');
   var themeBtn    = document.getElementById('themeBtn');
 
+  /* بارگذاری منو از menu.json */
+  if(window.Menu && typeof Menu.loadAndRender === 'function'){
+    Menu.loadAndRender();
+  }
+
+  /* تم */
   var saved = localStorage.getItem('aums_theme_v3');
   if(saved === 'night') document.body.classList.add('night');
   else if(saved === 'day') document.body.classList.remove('night');
@@ -468,20 +442,6 @@ document.addEventListener('DOMContentLoaded', function(){
   overlay.addEventListener('click', closeMenu);
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape') closeMenu();
-  });
-  subBtns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var submenu = btn.nextElementSibling;
-      var isOpen = btn.getAttribute('aria-expanded') === 'true';
-      subBtns.forEach(function(other){
-        if(other !== btn){
-          other.setAttribute('aria-expanded', 'false');
-          other.nextElementSibling.classList.remove('open');
-        }
-      });
-      btn.setAttribute('aria-expanded', String(!isOpen));
-      submenu.classList.toggle('open', !isOpen);
-    });
   });
 
   /* ---------- دریافت اخبار از JSON ---------- */
@@ -538,7 +498,6 @@ document.addEventListener('DOMContentLoaded', function(){
       });
   }
 
-  /* ---------- نمایش لیست ---------- */
   function renderNews(){
     var q = currentQuery.toLowerCase().trim();
     var list = allNews.filter(function(n){
@@ -563,7 +522,6 @@ document.addEventListener('DOMContentLoaded', function(){
         thumb = '<div class="news-thumb-ico">♪</div>';
       }
 
-      /* برچسب نوع خبر — ویدیو → ویدیویی */
       var badge;
       if(item.type === 'image') badge = '<span class="badge">تصویری</span>';
       else if(item.type === 'video') badge = '<span class="badge">ویدیویی</span>';
@@ -572,7 +530,6 @@ document.addEventListener('DOMContentLoaded', function(){
       var dateStr = item.date;
       if(dateStr && item.time && item.time !== '0:00') dateStr += ' - ' + item.time;
 
-      /* دکمه‌ها: مشاهده جزئیات (همیشه) + پیوست (فقط اگه داشت) */
       var actionsHTML =
         '<div class="news-actions">' +
           '<button type="button" class="card-btn primary" data-action="details">مشاهده جزئیات</button>';
@@ -604,12 +561,10 @@ document.addEventListener('DOMContentLoaded', function(){
 
     newsContainer.innerHTML = html;
 
-    /* اتصال رویدادها */
     newsContainer.querySelectorAll('.news-card').forEach(function(card){
       var idx = parseInt(card.getAttribute('data-idx'), 10);
       var item = list[idx];
 
-      /* دکمه مشاهده جزئیات */
       var detailsBtn = card.querySelector('[data-action="details"]');
       if(detailsBtn){
         detailsBtn.addEventListener('click', function(ev){
@@ -619,7 +574,6 @@ document.addEventListener('DOMContentLoaded', function(){
         });
       }
 
-      /* دکمه پیوست: نباید مودال باز کنه */
       var attachBtn = card.querySelector('[data-action="attach"]');
       if(attachBtn){
         attachBtn.addEventListener('click', function(ev){
@@ -627,7 +581,6 @@ document.addEventListener('DOMContentLoaded', function(){
         });
       }
 
-      /* کلیک روی خود کارت → مودال باز بشه (به‌جز روی دکمه‌ها) */
       card.addEventListener('click', function(ev){
         if(ev.target.closest('[data-action="attach"]')) return;
         openModal(item);
@@ -635,7 +588,6 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   }
 
-  /* ---------- مودال ---------- */
   function openModal(item){
     var mediaHTML = '';
     if(item.type === 'image' && item.image){
@@ -679,7 +631,6 @@ document.addEventListener('DOMContentLoaded', function(){
     if(e.target === modalBackdrop) closeModal();
   });
 
-  /* ---------- embed ویدیو ---------- */
   function makeVideoEmbed(url){
     var yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
     if(yt){
