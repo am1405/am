@@ -248,6 +248,10 @@
   }
   .section-head .see-all:hover{transform:translateX(-3px)}
 
+  /* بخش‌ها مخفی به‌صورت پیش‌فرض */
+  .content-section{display:none}
+  .content-section.active{display:block}
+
   /* ============ کارت‌های عمومی ============ */
   .grid-3{
     display:grid;
@@ -282,6 +286,9 @@
     width:fit-content;
   }
   .card-badge.ann{background:linear-gradient(135deg, #f97316, #ea580c); color:#fff}
+  .card-badge.video{background:linear-gradient(135deg, #7c3aed, #6d28d9); color:#fff}
+  .card-badge.audio{background:linear-gradient(135deg, #059669, #047857); color:#fff}
+  .card-badge.article{background:linear-gradient(135deg, #0891b2, #0e7490); color:#fff}
   .card h3{
     font-size:1.05rem;
     color:var(--brand);
@@ -368,21 +375,6 @@
     color:var(--muted);font-size:.85rem;
   }
 
-  /* اسکلتون بارگذاری */
-  .skeleton{
-    background:var(--line);
-    border-radius:8px;
-    animation:pulse 1.5s ease-in-out infinite;
-  }
-  @keyframes pulse{
-    0%,100%{opacity:1}
-    50%{opacity:.5}
-  }
-  .skeleton-card{
-    height:140px;
-    border-radius:16px;
-  }
-
   @media (max-width:600px){
     :root{--menu-w:80%}
     .hero{padding:3rem 1.25rem 3.5rem}
@@ -446,7 +438,7 @@
            onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'font-size:2rem;color:var(--brand)\'>♪</span>'">
     </div>
 
-    <h1>جایی برای نفس کشیدن بین درس و موسیقی</h1>
+    <h1>آهنگ زندگی، در قلب علوم پزشکی</h1>
     <p>کانون موسیقی دانشگاه علوم پزشکی اراک</p>
 
     <div class="hero-buttons">
@@ -457,62 +449,52 @@
   </div>
 </section>
 
-<!-- ============ اطلاعیه‌ها ============ -->
-<section class="section">
+<!-- ============ اطلاعیه‌های مهم ============ -->
+<section class="section content-section" id="announcementsSection" style="padding-bottom:1.5rem">
   <div class="wrap">
-
     <div class="section-head">
       <h2>اطلاعیه‌های مهم</h2>
       <a href="/announcements" class="see-all">مشاهده همه ←</a>
     </div>
-
-    <div id="announcementsGrid" class="grid-3">
-      <div class="skeleton skeleton-card"></div>
-      <div class="skeleton skeleton-card"></div>
-      <div class="skeleton skeleton-card"></div>
-    </div>
-
+    <div id="announcementsGrid" class="grid-3"></div>
   </div>
 </section>
 
 <!-- ============ آخرین اخبار ============ -->
-<section class="section" style="padding-top:0">
+<section class="section content-section" id="newsSection" style="padding-top:1.5rem;padding-bottom:1.5rem">
   <div class="wrap">
-
     <div class="section-head">
       <h2>آخرین اخبار</h2>
       <a href="/news" class="see-all">مشاهده همه ←</a>
     </div>
-
-    <div id="newsGrid" class="grid-3">
-      <div class="skeleton skeleton-card"></div>
-      <div class="skeleton skeleton-card"></div>
-      <div class="skeleton skeleton-card"></div>
-    </div>
-
+    <div id="newsGrid" class="grid-3"></div>
   </div>
 </section>
 
-<!-- ============ اجراها (ویدیو + موسیقی) ============ -->
-<section class="section" style="padding-top:0">
+<!-- ============ تازه‌های اجراها ============ -->
+<section class="section content-section" id="performancesSection" style="padding-top:1.5rem;padding-bottom:1.5rem">
   <div class="wrap">
-
     <div class="section-head">
       <h2>تازه‌های اجراها</h2>
-      <a href="/performances/videos" class="see-all">مشاهده ویدیوها ←</a>
+      <a href="/performances/videos" class="see-all">مشاهده همه ←</a>
     </div>
+    <div id="performancesGrid" class="grid-3"></div>
+  </div>
+</section>
 
-    <div id="performancesGrid" class="grid-3">
-      <div class="skeleton skeleton-card"></div>
-      <div class="skeleton skeleton-card"></div>
-      <div class="skeleton skeleton-card"></div>
+<!-- ============ مطالب و آرشیو ============ -->
+<section class="section content-section" id="archiveSection" style="padding-top:1.5rem;padding-bottom:1.5rem">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>مطالب و آرشیو</h2>
+      <a href="/archive" class="see-all">مشاهده همه ←</a>
     </div>
-
+    <div id="archiveGrid" class="grid-3"></div>
   </div>
 </section>
 
 <!-- ============ دسترسی سریع ============ -->
-<section class="section" style="padding-top:0">
+<section class="section" style="padding-top:1.5rem">
   <div class="wrap">
 
     <div class="section-head">
@@ -709,10 +691,18 @@ document.addEventListener('DOMContentLoaded', function(){
 
   /* =====================================================
      بارگذاری محتوای بخش‌ها از JSON
+     - هر بخش فقط وقتی نمایش داده می‌شه که حداقل یک آیتم داشته باشه
+     - اگه خطا یا خالی بود، بخش مخفی می‌مونه
      ===================================================== */
+  var announcementsSection = document.getElementById('announcementsSection');
+  var newsSection          = document.getElementById('newsSection');
+  var performancesSection  = document.getElementById('performancesSection');
+  var archiveSection       = document.getElementById('archiveSection');
+
   var announcementsGrid = document.getElementById('announcementsGrid');
   var newsGrid          = document.getElementById('newsGrid');
   var performancesGrid  = document.getElementById('performancesGrid');
+  var archiveGrid       = document.getElementById('archiveGrid');
 
   function esc(s){
     if(s === null || s === undefined) return '';
@@ -733,28 +723,22 @@ document.addEventListener('DOMContentLoaded', function(){
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
-    s = s.replace(/\$\$/g, '\n\n');
-    s = s.replace(/\$/g, '\n');
-    s = s.replace(/\n/g, ' ');
+    s = s.replace(/\$\$/g, ' ');
+    s = s.replace(/\$/g, ' ');
     return s;
   }
 
-  function showEmpty(el, msg){
-    el.innerHTML =
-      '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted)">' +
-        esc(msg) +
-      '</div>';
+  /* نمایش بخش (فعال کردن) */
+  function showSection(section){
+    if(section) section.classList.add('active');
   }
 
   /* --- اطلاعیه‌ها --- */
   function loadAnnouncements(){
     fetch('/announcements/announcements.json?_=' + Date.now())
-      .then(function(res){ return res.ok ? res.json() : Promise.reject(); })
+      .then(function(res){ return res.ok ? res.json() : []; })
       .then(function(data){
-        if(!Array.isArray(data) || data.length === 0){
-          showEmpty(announcementsGrid, 'هنوز اطلاعیه‌ای ثبت نشده است.');
-          return;
-        }
+        if(!Array.isArray(data) || data.length === 0) return;
         var items = data.slice(0, 3);
         var html = '';
         items.forEach(function(item){
@@ -768,28 +752,23 @@ document.addEventListener('DOMContentLoaded', function(){
             '</a>';
         });
         announcementsGrid.innerHTML = html;
+        showSection(announcementsSection);
       })
-      .catch(function(){
-        showEmpty(announcementsGrid, 'خطا در بارگذاری اطلاعیه‌ها');
-      });
+      .catch(function(){ /* خطا → بخش مخفی */ });
   }
 
   /* --- اخبار --- */
   function loadNews(){
     fetch('/news/news.json?_=' + Date.now())
-      .then(function(res){ return res.ok ? res.json() : Promise.reject(); })
+      .then(function(res){ return res.ok ? res.json() : []; })
       .then(function(data){
-        if(!Array.isArray(data) || data.length === 0){
-          showEmpty(newsGrid, 'هنوز خبری ثبت نشده است.');
-          return;
-        }
+        if(!Array.isArray(data) || data.length === 0) return;
         var items = data.slice(0, 3);
         var html = '';
         items.forEach(function(item){
-          var badge = '📰 خبر';
           html +=
             '<a href="/news" class="card">' +
-              '<span class="card-badge">' + badge + '</span>' +
+              '<span class="card-badge">📰 خبر</span>' +
               '<h3>' + esc(item.title) + '</h3>' +
               '<p class="summary">' + formatText(item.summary) + '</p>' +
               (item.date ? '<div class="meta">' + esc(item.date) + '</div>' : '') +
@@ -797,10 +776,9 @@ document.addEventListener('DOMContentLoaded', function(){
             '</a>';
         });
         newsGrid.innerHTML = html;
+        showSection(newsSection);
       })
-      .catch(function(){
-        showEmpty(newsGrid, 'خطا در بارگذاری اخبار');
-      });
+      .catch(function(){});
   }
 
   /* --- اجراها (ترکیب ویدیو + موسیقی) --- */
@@ -817,22 +795,18 @@ document.addEventListener('DOMContentLoaded', function(){
       var videos = (results[0] || []).map(function(v){ return { type: 'video', item: v }; });
       var musics = (results[1] || []).map(function(m){ return { type: 'audio', item: m }; });
 
-      /* اول ویدیوها بعد موسیقی — ۳ تای اول */
       var combined = videos.concat(musics).slice(0, 3);
-
-      if(combined.length === 0){
-        showEmpty(performancesGrid, 'هنوز اجرایی ثبت نشده است.');
-        return;
-      }
+      if(combined.length === 0) return;
 
       var html = '';
       combined.forEach(function(entry){
         var item = entry.item;
+        var badgeClass = entry.type === 'video' ? 'video' : 'audio';
         var badgeText = entry.type === 'video' ? '🎬 ویدیو' : '♫ صوتی';
         var linkUrl = entry.type === 'video' ? '/performances/videos' : '/performances/music';
         html +=
           '<a href="' + linkUrl + '" class="card">' +
-            '<span class="card-badge">' + badgeText + '</span>' +
+            '<span class="card-badge ' + badgeClass + '">' + badgeText + '</span>' +
             '<h3>' + esc(item.title) + '</h3>' +
             '<p class="summary">' + formatText(item.summary) + '</p>' +
             (item.date ? '<div class="meta">' + esc(item.date) + '</div>' : '') +
@@ -840,12 +814,46 @@ document.addEventListener('DOMContentLoaded', function(){
           '</a>';
       });
       performancesGrid.innerHTML = html;
+      showSection(performancesSection);
     });
+  }
+
+  /* --- مطالب و آرشیو --- */
+  function loadArchive(){
+    fetch('/archive/archive.json?_=' + Date.now())
+      .then(function(res){ return res.ok ? res.json() : []; })
+      .then(function(data){
+        if(!Array.isArray(data) || data.length === 0) return;
+        var items = data.slice(0, 3);
+        var html = '';
+        items.forEach(function(item){
+          var type = (item.type || 'text').toLowerCase();
+          var badgeClass = '';
+          var badgeText = '📄 مطلب';
+          if(type === 'image'){ badgeClass = 'article'; badgeText = '🖼 تصویری'; }
+          else if(type === 'video'){ badgeClass = 'video'; badgeText = '🎬 ویدیویی'; }
+          else if(type === 'audio'){ badgeClass = 'audio'; badgeText = '♫ صوتی'; }
+          else { badgeClass = 'article'; badgeText = '📄 متنی'; }
+
+          html +=
+            '<a href="/archive" class="card">' +
+              '<span class="card-badge ' + badgeClass + '">' + badgeText + '</span>' +
+              '<h3>' + esc(item.title) + '</h3>' +
+              '<p class="summary">' + formatText(item.summary) + '</p>' +
+              (item.date ? '<div class="meta">' + esc(item.date) + '</div>' : '') +
+              '<span class="go">مشاهده مطلب ←</span>' +
+            '</a>';
+        });
+        archiveGrid.innerHTML = html;
+        showSection(archiveSection);
+      })
+      .catch(function(){});
   }
 
   loadAnnouncements();
   loadNews();
   loadPerformances();
+  loadArchive();
 
 });
 </script>
