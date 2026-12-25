@@ -26,6 +26,10 @@
       "link": "/archive"
     },
     {
+      "title": "پلی‌لیست‌ها",
+      "link": "/playlist"
+    },
+    {
       "title": "اطلاعیه‌ها",
       "link": "/announcements"
     },
@@ -43,10 +47,6 @@
     },
     {
       "title": "عضویت",
-      "link": "/join"
-    },
-    {
-      "title": "تستتتتتتت",
       "link": "/join"
     }
   ]
