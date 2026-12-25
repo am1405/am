@@ -390,14 +390,10 @@
 document.addEventListener('DOMContentLoaded', function(){
   "use strict";
 
-  /* =====================================================
-     تنظیمات Google Sheets
-     ===================================================== */
   var SHEET_ID   = "1i-AxW74l3ni7E4n8JRhYepPyVFGsu1XjQxGGI9-wKHs";
   var SHEET_GID  = "0";
   var SHEET_NAME = "news1";
 
-  /* ---------- منو و تم ---------- */
   var menuToggle  = document.getElementById('menuToggle');
   var menuClose   = document.getElementById('menuClose');
   var sideMenu    = document.getElementById('sideMenu');
@@ -455,9 +451,6 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  /* =====================================================
-     دریافت از Google Sheets
-     ===================================================== */
   var newsContainer = document.getElementById('newsContainer');
   var searchInput   = document.getElementById('searchInput');
   var searchBtn     = document.getElementById('searchBtn');
@@ -497,7 +490,7 @@ document.addEventListener('DOMContentLoaded', function(){
         var start = text.indexOf('{');
         var end   = text.lastIndexOf('}');
         if(start === -1 || end === -1){
-          throw new Error('پاسخ نامعتبر (احتمالاً دسترسی ندارید)');
+          throw new Error('پاسخ نامعتبر');
         }
         var json = JSON.parse(text.substring(start, end + 1));
         if(!json || !json.table){
@@ -507,51 +500,52 @@ document.addEventListener('DOMContentLoaded', function(){
       });
   }
 
-  /* ---------- نگاشت نام ستون‌ها ---------- */
-  function mapFieldName(name){
-    name = (name || '').toLowerCase().trim().replace(/\s+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+  /* ---------- تشخیص نوع ستون با روش ساده و مطمئن ---------- */
+  function detectField(name){
+    // پاکسازی: حذف فاصله اضافه، یکسان‌سازی ی/ک عربی به فارسی
+    var n = (name || '').toString().trim().toLowerCase()
+              .replace(/\s+/g, ' ')
+              .replace(/ي/g, 'ی')
+              .replace(/ك/g, 'ک');
 
-    // نوع: هر چیزی که شامل «نوع» یا «متن/تصویر» یا «ویدیو» باشه
-    if(name.indexOf('نوع') !== -1 ||
-       name.indexOf('متن/تصویر') !== -1 ||
-       name.indexOf('متن / تصویر') !== -1 ||
-       name.indexOf('متن،تصویر') !== -1 ||
-       name.indexOf('متن، تصویر') !== -1 ||
-       name.indexOf('ویدیو/تصویر') !== -1 ||
-       name.indexOf('ویدیو / تصویر') !== -1) return 'type';
+    // ۱) ستون نوع: «نوع» یا هر چیزی که «/» دارد و شامل «تصویر» یا «ویدیو» است
+    if(n === 'نوع' || n === 'type' || n === 'متن/تصویر/ویدیو' ||
+       n.indexOf('/') !== -1 && (n.indexOf('تصویر') !== -1 || n.indexOf('ویدیو') !== -1)) {
+      return 'type';
+    }
 
-    // متن (دقیقاً)
-    if(name === 'متن' || name === 'متن خبر' || name === 'متن کامل') return 'content';
+    // ۲) لینک تصویر (قبل از «تصویر» تنها)
+    if(n.indexOf('لینک تصویر') !== -1 || n.indexOf('لینکِ تصویر') !== -1) return 'image';
 
-    // لینک تصویر
-    if(name.indexOf('لینک تصویر') !== -1) return 'image';
+    // ۳) لینک ویدیو
+    if(n.indexOf('لینک ویدیو') !== -1 || n.indexOf('لینکِ ویدیو') !== -1) return 'video';
 
-    // لینک ویدیو
-    if(name.indexOf('لینک ویدیو') !== -1) return 'video';
+    // ۴) فعال/نه (ستون flag)
+    if(n.indexOf('فعال') !== -1) return 'attachFlag';
 
-    // فعال/نه
-    if(name.indexOf('فعال') !== -1) return 'attachFlag';
+    // ۵) متن لینک پیوست (قبل از «لینک پیوست» چون هر دو عبارت «لینک» دارن)
+    if(n.indexOf('متن لینک') !== -1) return 'attachText';
 
-    // متن لینک پیوست
-    if(name.indexOf('متن لینک') !== -1) return 'attachText';
+    // ۶) لینک پیوست (بعد از متن لینک)
+    if(n.indexOf('لینک پیوست') !== -1) return 'attachUrl';
 
-    // لینک پیوست
-    if(name.indexOf('لینک پیوست') !== -1) return 'attachUrl';
+    // ۷) تاریخ
+    if(n.indexOf('تاریخ') !== -1) return 'date';
 
-    // تاریخ
-    if(name.indexOf('تاریخ') !== -1) return 'date';
+    // ۸) ساعت / زمان
+    if(n.indexOf('ساعت') !== -1 || n.indexOf('زمان') !== -1) return 'time';
 
-    // ساعت / زمان
-    if(name.indexOf('ساعت') !== -1 || name.indexOf('زمان') !== -1) return 'time';
+    // ۹) متن خبر (باید آخر چک بشه چون ممکنه با «متن لینک» اشتباه بشه)
+    if(n === 'متن' || n === 'متن خبر' || n === 'متن کامل') return 'content';
 
     return null;
   }
 
-  /* ---------- ساخت یک خبر از یک ردیف ---------- */
+  /* ---------- ساخت آیتم از یک ردیف ---------- */
   function buildItem(rowIdx, fieldMap, cellReader){
     function get(key){
       var idx = fieldMap[key];
-      if(idx === undefined) return '';
+      if(idx === undefined || idx === null) return '';
       return cellReader(rowIdx, idx);
     }
 
@@ -599,7 +593,7 @@ document.addEventListener('DOMContentLoaded', function(){
     };
   }
 
-  /* ---------- پارس کل جدول ---------- */
+  /* ---------- پارس جدول ---------- */
   function parseTable(json){
     if(!json || !json.table || !json.table.rows) return [];
     var rows = json.table.rows;
@@ -613,28 +607,27 @@ document.addEventListener('DOMContentLoaded', function(){
       return String(v).trim();
     }
 
-    /* هدر از ردیف اول */
     var headerCells = rows[0].c || [];
     var fieldMap = {};
 
     headerCells.forEach(function(c, idx){
       if(!c || c.v === null || c.v === undefined) return;
-      var key = mapFieldName(String(c.v));
+      var key = detectField(String(c.v));
       if(key && !(key in fieldMap)) fieldMap[key] = idx;
     });
 
-    /* اگه هیچ فیلد کلیدی تشخیص داده نشد، خروجی خالی */
-    if(!('content' in fieldMap) && !('type' in fieldMap)){
+    // برای دیباگ: اگه ستون «content» پیدا نشد، هدرها رو در کنسول چاپ کن
+    if(!('content' in fieldMap)){
+      console.warn('هدرهای شناسایی‌شده:', fieldMap);
+      console.warn('هدرهای واقعی:', headerCells.map(function(c){ return c && c.v; }));
       return [];
     }
 
-    /* هر ردیف از 2 به بعد = یک خبر */
     var result = [];
     for(var r = 1; r < rows.length; r++){
       var item = buildItem(r, fieldMap, cellReader);
       if(item) result.push(item);
     }
-
     return result;
   }
 
@@ -752,73 +745,4 @@ document.addEventListener('DOMContentLoaded', function(){
         '</div>';
     }
 
-    modalContent.innerHTML =
-      '<button class="modal-close" id="modalCloseBtn" aria-label="بستن">✕</button>' +
-      '<h2>' + esc(item.title) + '</h2>' +
-      (item.date ? '<div class="modal-meta">' + esc(item.date) + '</div>' : '') +
-      mediaHTML +
-      '<div class="modal-text">' + esc(item.content) + '</div>' +
-      attachHTML;
-
-    modalBackdrop.classList.add('show');
-    document.body.style.overflow = 'hidden';
-
-    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
-  }
-
-  function closeModal(){
-    modalBackdrop.classList.remove('show');
-    document.body.style.overflow = '';
-  }
-  modalBackdrop.addEventListener('click', function(e){
-    if(e.target === modalBackdrop) closeModal();
-  });
-
-  /* ---------- embed ویدیو ---------- */
-  function makeVideoEmbed(url){
-    var yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
-    if(yt){
-      return '<iframe src="https://www.youtube.com/embed/' + yt[1] + '" allowfullscreen></iframe>';
-    }
-    var ap = url.match(/aparat\.com\/v\/([A-Za-z0-9]+)/);
-    if(ap){
-      return '<iframe src="https://www.aparat.com/video/video/embed/videohash/' + ap[1] + '/vt/frame" allowfullscreen></iframe>';
-    }
-    if(/\.(mp4|webm|ogg)(\?|$)/i.test(url)){
-      return '<video src="' + url + '" controls></video>';
-    }
-    return '<a href="' + url + '" target="_blank" rel="noopener" style="display:block;padding:1rem;text-align:center;color:var(--brand)">مشاهده ویدیو ←</a>';
-  }
-
-  /* ---------- escape HTML ---------- */
-  function esc(s){
-    if(s === null || s === undefined) return '';
-    return String(s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;')
-      .replace(/\n/g, '<br>');
-  }
-
-  /* ---------- جستجو ---------- */
-  searchBtn.addEventListener('click', function(){
-    currentQuery = searchInput.value;
-    renderNews();
-  });
-  searchInput.addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){
-      currentQuery = searchInput.value;
-      renderNews();
-    }
-  });
-
-  /* ---------- شروع ---------- */
-  loadNews();
-
-});
-</script>
-
-</body>
-</html>
+    modalContent.innerHTML
