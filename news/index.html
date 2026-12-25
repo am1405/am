@@ -42,7 +42,6 @@
     --lift:0 8px 24px rgba(0,0,0,.45);
   }
 
-  /* ============ هدر ============ */
   .topbar{
     position:sticky;top:0;z-index:900;
     background:var(--surface);
@@ -78,7 +77,6 @@
   .burger.open span:nth-child(2){opacity:0}
   .burger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
 
-  /* ============ منوی کشویی ============ */
   .side-menu{
     position:fixed;top:0;right:0;width:var(--menu-w);height:100vh;
     background:var(--surface);border-left:1px solid var(--line);
@@ -136,7 +134,6 @@
 
   .topbar-actions{display:flex;align-items:center;gap:.4rem}
 
-  /* ============ محتوای اخبار ============ */
   .news-page{flex:1;padding:2.5rem 1.25rem 3rem}
   .news-wrap{max-width:900px;margin:0 auto}
 
@@ -211,7 +208,6 @@
     background:var(--line);border-radius:5px;font-size:.72rem;
   }
 
-  /* ============ مودال ============ */
   .modal-backdrop{
     position:fixed;inset:0;background:rgba(8,15,30,.6);
     z-index:2000;display:none;align-items:flex-start;justify-content:center;
@@ -275,7 +271,6 @@
   }
   .modal-attachment a:hover{background:var(--brand-soft);transform:translateY(-1px)}
 
-  /* ============ فوتر ============ */
   .foot{
     padding:1.5rem 1.25rem 1rem;
     background:var(--surface);
@@ -516,24 +511,43 @@ document.addEventListener('DOMContentLoaded', function(){
   function mapFieldName(name){
     name = (name || '').toLowerCase().trim().replace(/\s+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
 
+    // نوع: هر چیزی که شامل «نوع» یا «متن/تصویر» یا «ویدیو» باشه
     if(name.indexOf('نوع') !== -1 ||
        name.indexOf('متن/تصویر') !== -1 ||
-       name.indexOf('متن/تصویر/ویدیو') !== -1 ||
-       name.indexOf('ویدیو/تصویر') !== -1) return 'type';
+       name.indexOf('متن / تصویر') !== -1 ||
+       name.indexOf('متن،تصویر') !== -1 ||
+       name.indexOf('متن، تصویر') !== -1 ||
+       name.indexOf('ویدیو/تصویر') !== -1 ||
+       name.indexOf('ویدیو / تصویر') !== -1) return 'type';
 
-    if(name === 'متن' || name.indexOf('متن خبر') !== -1 || name === 'متن کامل') return 'content';
+    // متن (دقیقاً)
+    if(name === 'متن' || name === 'متن خبر' || name === 'متن کامل') return 'content';
+
+    // لینک تصویر
     if(name.indexOf('لینک تصویر') !== -1) return 'image';
+
+    // لینک ویدیو
     if(name.indexOf('لینک ویدیو') !== -1) return 'video';
+
+    // فعال/نه
     if(name.indexOf('فعال') !== -1) return 'attachFlag';
+
+    // متن لینک پیوست
     if(name.indexOf('متن لینک') !== -1) return 'attachText';
+
+    // لینک پیوست
     if(name.indexOf('لینک پیوست') !== -1) return 'attachUrl';
+
+    // تاریخ
     if(name.indexOf('تاریخ') !== -1) return 'date';
+
+    // ساعت / زمان
     if(name.indexOf('ساعت') !== -1 || name.indexOf('زمان') !== -1) return 'time';
 
     return null;
   }
 
-  /* ---------- ساخت یک آیتم خبر از یک ردیف ---------- */
+  /* ---------- ساخت یک خبر از یک ردیف ---------- */
   function buildItem(rowIdx, fieldMap, cellReader){
     function get(key){
       var idx = fieldMap[key];
@@ -599,6 +613,7 @@ document.addEventListener('DOMContentLoaded', function(){
       return String(v).trim();
     }
 
+    /* هدر از ردیف اول */
     var headerCells = rows[0].c || [];
     var fieldMap = {};
 
@@ -608,10 +623,12 @@ document.addEventListener('DOMContentLoaded', function(){
       if(key && !(key in fieldMap)) fieldMap[key] = idx;
     });
 
+    /* اگه هیچ فیلد کلیدی تشخیص داده نشد، خروجی خالی */
     if(!('content' in fieldMap) && !('type' in fieldMap)){
       return [];
     }
 
+    /* هر ردیف از 2 به بعد = یک خبر */
     var result = [];
     for(var r = 1; r < rows.length; r++){
       var item = buildItem(r, fieldMap, cellReader);
