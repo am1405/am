@@ -42,6 +42,7 @@
     --lift:0 8px 24px rgba(0,0,0,.45);
   }
 
+  /* ============ هدر ============ */
   .topbar{
     position:sticky;top:0;z-index:900;
     background:var(--surface);
@@ -77,6 +78,7 @@
   .burger.open span:nth-child(2){opacity:0}
   .burger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
 
+  /* ============ منوی کشویی ============ */
   .side-menu{
     position:fixed;top:0;right:0;width:var(--menu-w);height:100vh;
     background:var(--surface);border-left:1px solid var(--line);
@@ -134,6 +136,7 @@
 
   .topbar-actions{display:flex;align-items:center;gap:.4rem}
 
+  /* ============ محتوای اخبار ============ */
   .news-page{flex:1;padding:2.5rem 1.25rem 3rem}
   .news-wrap{max-width:900px;margin:0 auto}
 
@@ -208,6 +211,7 @@
     background:var(--line);border-radius:5px;font-size:.72rem;
   }
 
+  /* ============ مودال ============ */
   .modal-backdrop{
     position:fixed;inset:0;background:rgba(8,15,30,.6);
     z-index:2000;display:none;align-items:flex-start;justify-content:center;
@@ -271,6 +275,7 @@
   }
   .modal-attachment a:hover{background:var(--brand-soft);transform:translateY(-1px)}
 
+  /* ============ فوتر ============ */
   .foot{
     padding:1.5rem 1.25rem 1rem;
     background:var(--surface);
@@ -355,6 +360,7 @@
   </ul>
 </nav>
 
+<!-- ============ محتوای اخبار ============ -->
 <main class="news-page">
   <div class="news-wrap">
 
@@ -394,8 +400,8 @@ document.addEventListener('DOMContentLoaded', function(){
      تنظیمات Google Sheets
      ===================================================== */
   var SHEET_ID   = "1i-AxW74l3ni7E4n8JRhYepPyVFGsu1XjQxGGI9-wKHs";
-  var SHEET_GID  = "0";            // تب اول = news1
-  var SHEET_NAME = "news1";        // fallback
+  var SHEET_GID  = "0";
+  var SHEET_NAME = "news1";
 
   /* ---------- منو و تم ---------- */
   var menuToggle  = document.getElementById('menuToggle');
@@ -503,32 +509,49 @@ document.addEventListener('DOMContentLoaded', function(){
       });
   }
 
-  /* ---------- پارس عمودی (ساختار واقعی شما) ----------
-     ردیف 1: نوع (متن/تصویر/ویدیو)
-     ردیف 2: متن خبر
-     ردیف 3: لینک تصویر
-     ردیف 4: لینک ویدیو
-     ردیف 5: لینک پیوست (فعال/نه)
-     ردیف 6: لینک پیوست
-     ردیف 7: متن لینک
-     ردیف 8: تاریخ خبر
-     ردیف 9: زمان خبر
-     ستون 1: نام فیلدها
-     ستون 2 به بعد: خبرهای واقعی
-  */
+  /* ---------- نگاشت نام ستون‌ها ---------- */
+  function mapFieldName(name){
+    name = (name || '').toLowerCase().trim().replace(/\s+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+
+    // نوع (متن/تصویر/ویدیو)
+    if(name.indexOf('نوع') !== -1 ||
+       name.indexOf('متن/تصویر') !== -1 ||
+       name.indexOf('متن/تصویر/ویدیو') !== -1 ||
+       name.indexOf('ویدیو/تصویر') !== -1) return 'type';
+
+    // متن خبر
+    if(name === 'متن' || name.indexOf('متن خبر') !== -1 || name === 'متن کامل') return 'content';
+
+    // لینک تصویر
+    if(name.indexOf('لینک تصویر') !== -1) return 'image';
+
+    // لینک ویدیو
+    if(name.indexOf('لینک ویدیو') !== -1) return 'video';
+
+    // فعال/نه
+    if(name.indexOf('فعال') !== -1) return 'attachFlag';
+
+    // متن لینک پیوست
+    if(name.indexOf('متن لینک') !== -1) return 'attachText';
+
+    // لینک پیوست (دقیقاً)
+    if(name.indexOf('لینک پیوست') !== -1) return 'attachUrl';
+
+    // تاریخ
+    if(name.indexOf('تاریخ') !== -1) return 'date';
+
+    // ساعت
+    if(name.indexOf('ساعت') !== -1 || name.indexOf('زمان') !== -1) return 'time';
+
+    return null;
+  }
+
+  /* ---------- پارس ---------- */
   function parseTable(json){
     if(!json || !json.table || !json.table.rows) return [];
-
     var rows = json.table.rows;
-    if(rows.length === 0) return [];
+    if(rows.length < 2) return [];
 
-    /* حداکثر تعداد ستون */
-    var maxCols = 0;
-    rows.forEach(function(r){
-      if(r.c && r.c.length > maxCols) maxCols = r.c.length;
-    });
-
-    /* خواندن نام فیلدها از ستون اول */
     function cell(rowIdx, colIdx){
       var r = rows[rowIdx];
       if(!r || !r.c || !r.c[colIdx]) return '';
@@ -537,68 +560,57 @@ document.addEventListener('DOMContentLoaded', function(){
       return String(v).trim();
     }
 
-    var fieldNames = [];
-    for(var r = 0; r < rows.length; r++){
-      fieldNames.push(cell(r, 0).toLowerCase());
-    }
-
-    /* نگاشت نام فیلد → کلید داخلی */
-    function mapField(name){
-      name = name.replace(/\s+/g, ' ').trim();
-      if(name.indexOf('نوع') !== -1) return 'type';
-      if(name.indexOf('متن خبر') !== -1 || name === 'متن' || name === 'متن کامل') return 'content';
-      if(name.indexOf('لینک تصویر') !== -1 || name.indexOf('تصویر') !== -1) return 'image';
-      if(name.indexOf('لینک ویدیو') !== -1 || name.indexOf('ویدیو') !== -1) return 'video';
-      if(name.indexOf('پیوست') !== -1 && name.indexOf('لینک') === -1) return 'attachFlag';
-      if(name.indexOf('لینک پیوست') !== -1) return 'attachUrl';
-      if(name.indexOf('متن لینک') !== -1) return 'attachText';
-      if(name.indexOf('تاریخ') !== -1) return 'date';
-      if(name.indexOf('زمان') !== -1) return 'time';
-      return null;
-    }
-
+    /* خواندن هدر از ردیف اول */
+    var headerRow = rows[0];
+    var headerCells = headerRow.c || [];
     var fieldMap = {};
-    fieldNames.forEach(function(name, idx){
-      var key = mapField(name);
-      if(key) fieldMap[key] = idx;
+
+    headerCells.forEach(function(c, idx){
+      if(!c || c.v === null || c.v === undefined) return;
+      var key = mapFieldName(String(c.v));
+      if(key && !(key in fieldMap)) fieldMap[key] = idx;
     });
 
-    /* هر ستون از 2 به بعد = یک خبر */
+    /* اگه هدر تشخیص داده نشد، خروجی خالی */
+    if(!('content' in fieldMap) && !('type' in fieldMap)){
+      return [];
+    }
+
+    /* هر ردیف از 2 به بعد = یک خبر */
     var result = [];
-    for(var col = 1; col < maxCols; col++){
+    for(var r = 1; r < rows.length; r++){
       function get(key){
         var idx = fieldMap[key];
         if(idx === undefined) return '';
-        return cell(idx, col);
+        return cell(r, idx);
       }
 
-      var type = get('type').toLowerCase();
-      if(type === 'تصویر') type = 'image';
-      else if(type === 'ویدیو') type = 'video';
-      else type = 'text';
+      var typeRaw = get('type');
+      var typeLower = typeRaw.toLowerCase().replace(/ي/g, 'ی');
+      var type = 'text';
+      if(typeLower.indexOf('تصویر') !== -1) type = 'image';
+      else if(typeLower.indexOf('ویدیو') !== -1) type = 'video';
 
       var content = get('content');
-      if(!content) continue; // خبر خالی
+      if(!content) continue;
 
-      var attachFlag = get('attachFlag').toLowerCase();
+      var attachFlag = get('attachFlag').replace(/ي/g, 'ی');
       var attachUrl  = get('attachUrl');
       var attachText = get('attachText');
-
-      /* تاریخ و زمان */
       var date = get('date');
       var time = get('time');
+
       var dateTime = '';
-      if(date){
+      if(date && date !== '0000/00/00' && date !== '0'){
         dateTime = date;
-        if(time) dateTime += ' - ' + time;
+        if(time && time !== '0:00') dateTime += ' - ' + time;
       }
 
-      /* عنوان خبر: اولین خط از متن */
       var lines = content.split(/\r?\n/).filter(function(l){ return l.trim(); });
       var title = lines[0] || 'خبر';
-      var summary = lines.slice(1).join(' ').substring(0, 200);
+      var summary = lines.slice(1).join(' ').trim();
+      if(summary.length > 200) summary = summary.substring(0, 200) + '…';
 
-      /* پیوست: فقط اگه فعال بود */
       var attach = '';
       if(attachFlag.indexOf('فعال') !== -1 && attachUrl){
         attach = attachUrl;
@@ -635,8 +647,9 @@ document.addEventListener('DOMContentLoaded', function(){
               showState(
                 'خبری یافت نشد',
                 'شیت متصل شد ولی داده‌ای در آن پیدا نشد.',
-                'مطمئن شو که شیت <b>news1</b> داده دارد و <b>gid</b> درست تنظیم شده است.<br>' +
-                'gid = ' + SHEET_GID + ' | sheet = ' + SHEET_NAME
+                'ساختار شیت باید این‌طور باشد:<br>' +
+                'ردیف ۱ = نام فیلدها (نوع، متن، لینک تصویر، لینک ویدیو، لینک پیوست فعال/نه، متن لینک پیوست، لینک پیوست، تاریخ، ساعت)<br>' +
+                'ردیف‌های ۲ به بعد = هر ردیف یک خبر'
               );
               return;
             }
@@ -725,7 +738,7 @@ document.addEventListener('DOMContentLoaded', function(){
       attachHTML =
         '<div class="modal-attachment">' +
           '<a href="' + item.attach + '" target="_blank" rel="noopener">' +
-            esc(item.attachText || 'مشاهده پیوست') + ' ←' +
+            esc(item.attachText) + ' ←' +
           '</a>' +
         '</div>';
     }
