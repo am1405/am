@@ -500,48 +500,27 @@ document.addEventListener('DOMContentLoaded', function(){
       });
   }
 
-  /* ---------- تشخیص نوع ستون با روش ساده و مطمئن ---------- */
   function detectField(name){
-    // پاکسازی: حذف فاصله اضافه، یکسان‌سازی ی/ک عربی به فارسی
     var n = (name || '').toString().trim().toLowerCase()
               .replace(/\s+/g, ' ')
               .replace(/ي/g, 'ی')
               .replace(/ك/g, 'ک');
 
-    // ۱) ستون نوع: «نوع» یا هر چیزی که «/» دارد و شامل «تصویر» یا «ویدیو» است
     if(n === 'نوع' || n === 'type' || n === 'متن/تصویر/ویدیو' ||
-       n.indexOf('/') !== -1 && (n.indexOf('تصویر') !== -1 || n.indexOf('ویدیو') !== -1)) {
+       (n.indexOf('/') !== -1 && (n.indexOf('تصویر') !== -1 || n.indexOf('ویدیو') !== -1))) {
       return 'type';
     }
-
-    // ۲) لینک تصویر (قبل از «تصویر» تنها)
-    if(n.indexOf('لینک تصویر') !== -1 || n.indexOf('لینکِ تصویر') !== -1) return 'image';
-
-    // ۳) لینک ویدیو
-    if(n.indexOf('لینک ویدیو') !== -1 || n.indexOf('لینکِ ویدیو') !== -1) return 'video';
-
-    // ۴) فعال/نه (ستون flag)
+    if(n.indexOf('لینک تصویر') !== -1) return 'image';
+    if(n.indexOf('لینک ویدیو') !== -1) return 'video';
     if(n.indexOf('فعال') !== -1) return 'attachFlag';
-
-    // ۵) متن لینک پیوست (قبل از «لینک پیوست» چون هر دو عبارت «لینک» دارن)
     if(n.indexOf('متن لینک') !== -1) return 'attachText';
-
-    // ۶) لینک پیوست (بعد از متن لینک)
     if(n.indexOf('لینک پیوست') !== -1) return 'attachUrl';
-
-    // ۷) تاریخ
     if(n.indexOf('تاریخ') !== -1) return 'date';
-
-    // ۸) ساعت / زمان
     if(n.indexOf('ساعت') !== -1 || n.indexOf('زمان') !== -1) return 'time';
-
-    // ۹) متن خبر (باید آخر چک بشه چون ممکنه با «متن لینک» اشتباه بشه)
     if(n === 'متن' || n === 'متن خبر' || n === 'متن کامل') return 'content';
-
     return null;
   }
 
-  /* ---------- ساخت آیتم از یک ردیف ---------- */
   function buildItem(rowIdx, fieldMap, cellReader){
     function get(key){
       var idx = fieldMap[key];
@@ -593,7 +572,6 @@ document.addEventListener('DOMContentLoaded', function(){
     };
   }
 
-  /* ---------- پارس جدول ---------- */
   function parseTable(json){
     if(!json || !json.table || !json.table.rows) return [];
     var rows = json.table.rows;
@@ -616,10 +594,8 @@ document.addEventListener('DOMContentLoaded', function(){
       if(key && !(key in fieldMap)) fieldMap[key] = idx;
     });
 
-    // برای دیباگ: اگه ستون «content» پیدا نشد، هدرها رو در کنسول چاپ کن
     if(!('content' in fieldMap)){
       console.warn('هدرهای شناسایی‌شده:', fieldMap);
-      console.warn('هدرهای واقعی:', headerCells.map(function(c){ return c && c.v; }));
       return [];
     }
 
@@ -631,7 +607,6 @@ document.addEventListener('DOMContentLoaded', function(){
     return result;
   }
 
-  /* ---------- بارگذاری ---------- */
   function loadNews(){
     showState('در حال بارگذاری...', 'لطفاً چند لحظه صبر کنید.');
 
@@ -665,13 +640,11 @@ document.addEventListener('DOMContentLoaded', function(){
         showState(
           'خطا در بارگذاری اخبار',
           'لطفاً اتصال اینترنت را بررسی کنید یا بعداً دوباره سر بزنید.',
-          'جزئیات فنی: ' + (err && err.message ? err.message : 'نامشخص') +
-          '<br>URL: ' + buildUrl(SHEET_GID)
+          'جزئیات فنی: ' + (err && err.message ? err.message : 'نامشخص')
         );
       });
   }
 
-  /* ---------- نمایش لیست ---------- */
   function renderNews(){
     var q = currentQuery.toLowerCase().trim();
     var list = allNews.filter(function(n){
@@ -726,7 +699,6 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   }
 
-  /* ---------- مودال ---------- */
   function openModal(item){
     var mediaHTML = '';
     if(item.type === 'image' && item.image){
@@ -745,4 +717,69 @@ document.addEventListener('DOMContentLoaded', function(){
         '</div>';
     }
 
-    modalContent.innerHTML
+    modalContent.innerHTML =
+      '<button class="modal-close" id="modalCloseBtn" aria-label="بستن">✕</button>' +
+      '<h2>' + esc(item.title) + '</h2>' +
+      (item.date ? '<div class="modal-meta">' + esc(item.date) + '</div>' : '') +
+      mediaHTML +
+      '<div class="modal-text">' + esc(item.content) + '</div>' +
+      attachHTML;
+
+    modalBackdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  }
+
+  function closeModal(){
+    modalBackdrop.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+  modalBackdrop.addEventListener('click', function(e){
+    if(e.target === modalBackdrop) closeModal();
+  });
+
+  function makeVideoEmbed(url){
+    var yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+    if(yt){
+      return '<iframe src="https://www.youtube.com/embed/' + yt[1] + '" allowfullscreen></iframe>';
+    }
+    var ap = url.match(/aparat\.com\/v\/([A-Za-z0-9]+)/);
+    if(ap){
+      return '<iframe src="https://www.aparat.com/video/video/embed/videohash/' + ap[1] + '/vt/frame" allowfullscreen></iframe>';
+    }
+    if(/\.(mp4|webm|ogg)(\?|$)/i.test(url)){
+      return '<video src="' + url + '" controls></video>';
+    }
+    return '<a href="' + url + '" target="_blank" rel="noopener" style="display:block;padding:1rem;text-align:center;color:var(--brand)">مشاهده ویدیو ←</a>';
+  }
+
+  function esc(s){
+    if(s === null || s === undefined) return '';
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/\n/g, '<br>');
+  }
+
+  searchBtn.addEventListener('click', function(){
+    currentQuery = searchInput.value;
+    renderNews();
+  });
+  searchInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      currentQuery = searchInput.value;
+      renderNews();
+    }
+  });
+
+  loadNews();
+
+});
+</script>
+
+</body>
+</html>
