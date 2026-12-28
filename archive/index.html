@@ -161,7 +161,6 @@
   }
   .search-box button:hover{background:var(--brand-soft);transform:translateY(-1px)}
 
-  /* فیلتر نوع */
   .filter-row{
     display:flex;
     gap:.5rem;
@@ -443,7 +442,6 @@ document.addEventListener('DOMContentLoaded', function(){
 
   var ARCHIVE_JSON_URL = "archive.json";
 
-  /* ---------- منو و تم ---------- */
   var menuToggle  = document.getElementById('menuToggle');
   var menuClose   = document.getElementById('menuClose');
   var sideMenu    = document.getElementById('sideMenu');
@@ -490,7 +488,6 @@ document.addEventListener('DOMContentLoaded', function(){
     if(e.key === 'Escape') closeMenu();
   });
 
-  /* ---------- المان‌های صفحه ---------- */
   var archiveContainer = document.getElementById('archiveContainer');
   var searchInput      = document.getElementById('searchInput');
   var searchBtn        = document.getElementById('searchBtn');
@@ -664,12 +661,14 @@ document.addEventListener('DOMContentLoaded', function(){
 
     var html = '<div class="archive-list">';
     list.forEach(function(item, idx){
+      /* ============ تغییر اینجا: کاور برای همه نوع‌ها ============ */
       var thumb;
-      if(item.image && (item.type === 'image' || item.type === 'audio')){
+      if(item.image){
         thumb = '<img class="archive-thumb" src="' + esc(item.image) + '" alt="" onerror="this.style.display=\'none\'">';
       } else {
         thumb = '<div class="archive-thumb-ico">' + typeIcon(item.type) + '</div>';
       }
+      /* ============ پایان تغییر ============ */
 
       var dateStr = item.date;
       if(dateStr && item.time && item.time !== '0:00') dateStr += ' - ' + item.time;
@@ -753,7 +752,6 @@ document.addEventListener('DOMContentLoaded', function(){
       });
   }
 
-  /* جستجو */
   searchBtn.addEventListener('click', function(){
     currentQuery = searchInput.value;
     renderArchive();
@@ -765,7 +763,6 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   });
 
-  /* فیلتر نوع */
   filterBtns.forEach(function(btn){
     btn.addEventListener('click', function(){
       filterBtns.forEach(function(b){ b.classList.remove('active'); });
